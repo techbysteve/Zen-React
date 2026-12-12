@@ -1,13 +1,14 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { ConvexAuthProvider, useAuthActions } from "@convex-dev/auth/react";
 import { ConvexReactClient, useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { AppShell, type Account } from "./components/AppShell";
 import { Button } from "./components/ui/button";
-import { discardGuestResult, readGuestResult } from "./movements/guestResult";
+import { useGuestResult } from "./movements/guestResult";
 import { about, dashboard, guestResultPath, guidedSequences, individualLessonPath, learn, practice, practiceLevels, tutorials, userGuide } from "./navigation";
 import { usePracticeSession, type SavePractice } from "./pages/Practice/session";
+import GuestResultPage from "./pages/GuestResultPage";
 import Landing from "./pages/Landing/Landing";
 
 const LegacyStyles = lazy(() => import("./legacy/LegacyStyles"));
@@ -18,7 +19,6 @@ const PracticeRoute = lazy(() => import("./pages/Practice/PracticeRoute"));
 const MovementCatalog = lazy(() => import("./pages/MovementCatalog"));
 const UserGuide = lazy(() => import("./pages/UserGuide/UserGuide"));
 const AccountPage = lazy(() => import("./pages/Account/AccountPage"));
-const GuestResultPage = lazy(() => import("./pages/GuestResultPage"));
 const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard"));
 const FourOhFour = lazy(() => import("./pages/FourOhFour/FourOhFour"));
 
@@ -39,14 +39,13 @@ function Unavailable() {
 // signed-in person uses it, leave the activity when that account goes away.
 function ActivitySession({ accountId }: { accountId?: string }) {
   const [owner, setOwner] = useState(accountId);
-  useEffect(() => discardGuestResult(), []);
   if (owner && owner !== accountId) return <Navigate to="/" replace />;
   if (!owner && accountId) setOwner(accountId);
   return <Outlet />;
 }
 
 function AccountRoutes({ account }: { account?: Account }) {
-  const [result] = useState(readGuestResult);
+  const result = useGuestResult();
   if (account) return <Navigate to={result ? guestResultPath : dashboard.path} replace />;
   return (
     <>

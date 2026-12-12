@@ -3,14 +3,13 @@ import { useConvexConnectionState } from "convex/react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { LiveMovement } from "../../camera/LiveMovement";
 import { Button } from "../../components/ui/button";
-import { ActivitySummary, resultsForDiscipline } from "../../movements/ActivitySummary";
+import { ActivitySummary } from "../../movements/ActivitySummary";
 import { movements, sequenceMovements, type Movement } from "../../movements/catalog";
-import { keepGuestResult } from "../../movements/guestResult";
+import { discardGuestResult, keepGuestResult } from "../../movements/guestResult";
 import { difficulties, type Difficulty, type Discipline } from "../../movements/levels";
 import type { SaveStatus } from "../../movements/saveProgress";
 import { dashboard, guestResultPath, practice } from "../../navigation";
 import MovementCatalog from "../MovementCatalog";
-import { SessionDetails } from "./SessionDetails";
 import type { usePracticeSession } from "./session";
 
 function subscribeToConnection(update: () => void) {
@@ -38,6 +37,7 @@ export default function PracticeRoute({ level, session, start, select, earn, fin
     const initialMovement = choices?.find(({ id }) => id === params.get("movement")) ?? choices?.[0];
     function onStart(movement: Movement) {
       if (!navigator.onLine) return;
+      discardGuestResult();
       start(movement);
       setTracking(true);
     }
@@ -52,12 +52,7 @@ export default function PracticeRoute({ level, session, start, select, earn, fin
       navigate(practice.path, { replace: true });
     }
     return (
-      <ActivitySummary
-        title="Session summary"
-        subtitle={`Practice · ${discipline}`}
-        results={resultsForDiscipline(totals, discipline)}
-        details={<SessionDetails summary={summary} />}
-      >
+      <ActivitySummary result={{ summary }}>
         <SessionActions status={saveStatus} online={online} retry={retry} newSession={newSession} />
       </ActivitySummary>
     );

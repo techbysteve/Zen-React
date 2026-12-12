@@ -8,7 +8,7 @@ import { LiveMovement } from "../../camera/LiveMovement";
 import { Button } from "../../components/ui/button";
 import { ActivitySummary } from "../../movements/ActivitySummary";
 import { movements, sequenceMovements, type Movement } from "../../movements/catalog";
-import { keepGuestResult, type LessonCompletion } from "../../movements/guestResult";
+import { discardGuestResult, keepGuestResult, type LessonCompletion } from "../../movements/guestResult";
 import { sequenceTargets } from "../../movements/levels";
 import { saveProgress, type SaveStatus } from "../../movements/saveProgress";
 import { guestResultPath, learn, learnHistoryPath, type GuidedSequence } from "../../navigation";
@@ -47,6 +47,9 @@ function LessonSession({ accountId, steps, target }: LessonSessionProps) {
   const navigation = useNavigationType();
   // A reload or history traversal can retain the catalog link’s state.
   const [started, setStarted] = useState(navigation === "PUSH" && state?.openCamera === true);
+  useEffect(() => {
+    if (started) discardGuestResult();
+  }, [started]);
   const [{ completed, count }, setLesson] = useState<{ completed: Completion[]; count: number }>({
     completed: [], count: 0,
   });
@@ -98,28 +101,26 @@ type ResultsProps = { owner?: Id<"users">; completed: Completion[]; guided: bool
 
 function LessonResults({ owner, completed, guided }: ResultsProps) {
   const navigate = useNavigate();
-  const [completion] = useState<LessonCompletion>(() => ({
-    completionId: crypto.randomUUID(),
-    completedAt: completed[completed.length - 1].completedAt.getTime(),
-    kind: guided ? "guided" : "individual",
-    results: completed.map(({ movement, count }) => ({ movementId: movement.id, count })),
+  const [result] = useState(() => ({
+    completion: {
+      completionId: crypto.randomUUID(),
+      completedAt: completed[completed.length - 1].completedAt.getTime(),
+      kind: guided ? "guided" : "individual",
+      results: completed.map(({ movement, count }) => ({ movementId: movement.id, count })),
+    } satisfies LessonCompletion,
+    stepTimes: completed.map(step => step.completedAt.getTime()),
   }));
 
   useEffect(() => {
     if (owner) return;
-    keepGuestResult({ completion, stepTimes: completed.map(step => step.completedAt.getTime()) });
+    keepGuestResult(result);
     navigate(guestResultPath, { replace: true });
-  }, [owner, completed, completion, navigate]);
+  }, [owner, result, navigate]);
 
   if (!owner) return null;
-  const { difficulty, discipline } = completed[0].movement;
   return (
-    <ActivitySummary
-      title={guided ? "Guided sequence complete" : "Lesson complete"}
-      subtitle={`Learn · ${discipline} · ${difficulty}`}
-      results={completed}
-    >
-      <SaveCompletion owner={owner} completion={completion} />
+    <ActivitySummary result={result}>
+      <SaveCompletion owner={owner} completion={result.completion} />
     </ActivitySummary>
   );
 }
