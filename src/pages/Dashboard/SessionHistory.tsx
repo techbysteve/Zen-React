@@ -3,11 +3,7 @@ import { Button } from "../../components/ui/button";
 import { MovementResults, resultsForDiscipline } from "../../movements/ActivitySummary";
 import { progressUnits } from "../../movements/levels";
 import type { SessionSummary } from "../Practice/session";
-import { formatDuration } from "./activity";
-
-const when = new Intl.DateTimeFormat(undefined, {
-  day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
-});
+import { formatDuration, historyDate } from "./activity";
 
 function SessionRow({ summary }: { summary: SessionSummary }) {
   const { discipline, startedAt, durationMs, totals } = summary;
@@ -26,7 +22,7 @@ function SessionRow({ summary }: { summary: SessionSummary }) {
           <span>
             <span className="block font-extrabold group-hover:text-rust">{discipline}</span>
             <time dateTime={new Date(startedAt).toISOString()} className="mt-0.5 block text-xs text-balance text-ink/70 sm:text-sm">
-              {when.format(startedAt)}
+              {historyDate.format(startedAt)}
             </time>
           </span>
           <span className="grid gap-y-1 text-right text-sm tabular-nums sm:grid-cols-[auto_7rem] sm:gap-x-4">

@@ -6,10 +6,11 @@ import { Button } from "../../components/ui/button";
 import { ActivitySummary, resultsForDiscipline } from "../../movements/ActivitySummary";
 import { movements, sequenceMovements, type Movement } from "../../movements/catalog";
 import { difficulties, type Difficulty, type Discipline } from "../../movements/levels";
+import type { SaveStatus } from "../../movements/saveProgress";
 import { dashboard, practice } from "../../navigation";
 import MovementCatalog from "../MovementCatalog";
 import { SessionDetails } from "./SessionDetails";
-import type { SaveStatus, usePracticeSession } from "./session";
+import type { usePracticeSession } from "./session";
 
 function subscribeToConnection(update: () => void) {
   window.addEventListener("online", update);
