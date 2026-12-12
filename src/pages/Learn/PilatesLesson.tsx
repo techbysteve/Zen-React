@@ -1,9 +1,9 @@
-import { useCallback, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { CameraView } from "../../camera/CameraView";
 import type { PilatesExercise } from "../../movements/catalog";
 import type { PilatesPosition } from "../../pilates/position";
 import { initialProgress, updateRepetitions } from "../../pilates/repetitions";
-import { IndividualLesson } from "./IndividualLesson";
+import { LessonView, type LessonControls } from "./LessonView";
 
 function curlCues(side: "left" | "right") {
   return {
@@ -49,30 +49,45 @@ const cues = {
   },
 };
 
-export default function PilatesLesson({ exercise }: { exercise: PilatesExercise }) {
+async function loadDetector(signal: AbortSignal) {
+  const { loadPilatesDetector } = await import("../../pilates/detector");
+  signal.throwIfAborted();
+  return loadPilatesDetector(signal);
+}
+
+export default function PilatesLesson({
+  exercise, sequence, onComplete,
+}: LessonControls & { exercise: PilatesExercise }) {
+  // A tracking interruption can arrive before React renders the preceding frame.
+  const latest = useRef(initialProgress);
+  useLayoutEffect(() => { latest.current = initialProgress; }, [exercise]);
+
   const [progress, setProgress] = useState(initialProgress);
   const messages = cues[exercise.id];
   const { phase, repetitions } = progress;
   const counted = phase === "counted";
 
-  const loadDetector = useCallback(async (signal: AbortSignal) => {
-    const { loadPilatesDetector } = await import("../../pilates/detector");
-    signal.throwIfAborted();
-    return loadPilatesDetector(exercise.angle, signal);
-  }, [exercise]);
-
   function onFrame(position: PilatesPosition | null) {
-    setProgress((current) => updateRepetitions(current, position));
+    const next = updateRepetitions(latest.current, position);
+    latest.current = next;
+    if (sequence && next.repetitions >= sequence.target) {
+      onComplete(sequence.target);
+      setProgress(initialProgress);
+    } else {
+      setProgress(next);
+    }
   }
 
   return (
-    <IndividualLesson
+    <LessonView
+      sequence={sequence}
+      onComplete={onComplete}
       movement={exercise}
       count={repetitions}
       positive={counted}
       feedback={counted ? `Repetition counted! ${messages.waiting}` : messages[phase]}
     >
-      <CameraView loadDetector={loadDetector} onFrame={onFrame} />
-    </IndividualLesson>
+      <CameraView target={exercise.angle} loadDetector={loadDetector} onFrame={onFrame} />
+    </LessonView>
   );
 }

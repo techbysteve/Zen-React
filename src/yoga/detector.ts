@@ -1,6 +1,6 @@
 import type { Keypoint } from "@tensorflow-models/pose-detection";
 import { tidy, type LayersModel } from "@tensorflow/tfjs";
-import type { YogaPose } from "../movements/catalog";
+import type { Difficulty } from "../movements/levels";
 import { landmarks_to_embedding } from "../tflib/FeatureVectorExtractor";
 import { createMoveNet, loadYogaClassifier } from "./models";
 
@@ -26,16 +26,16 @@ function classify(points: Keypoint[], classifier: LayersModel, classIndex: numbe
   return confidence > 0.75 ? "almost" : "adjust";
 }
 
-export async function loadYogaDetector(pose: YogaPose, signal: AbortSignal) {
+export async function loadYogaDetector(difficulty: Difficulty, signal: AbortSignal) {
   const detector = await createMoveNet();
   try {
     signal.throwIfAborted();
-    const classifier = await loadYogaClassifier(pose.difficulty);
+    const classifier = await loadYogaClassifier(difficulty);
     return {
-      async detect(video: HTMLVideoElement) {
+      async detect(video: HTMLVideoElement, classIndex: number) {
         const [person] = await detector.estimatePoses(video);
         if (signal.aborted || !person) return null;
-        return classify(person.keypoints, classifier, pose.classIndex);
+        return classify(person.keypoints, classifier, classIndex);
       },
       dispose() {
         detector.dispose();

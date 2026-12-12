@@ -5,7 +5,7 @@ import { ConvexReactClient, useConvexAuth, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { AppShell, type Account } from "./components/AppShell";
 import { Button } from "./components/ui/button";
-import { about, dashboard, individualLessonPath, learn, practice, tutorials, userGuide } from "./navigation";
+import { about, dashboard, guidedSequences, individualLessonPath, learn, practice, tutorials, userGuide } from "./navigation";
 import Landing from "./pages/Landing/Landing";
 
 const LegacyStyles = lazy(() => import("./legacy/LegacyStyles"));
@@ -19,12 +19,6 @@ const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard"));
 const FourOhFour = lazy(() => import("./pages/FourOhFour/FourOhFour"));
 
 const activities = {
-  "yoga-learn-beginner": lazy(() => import("./pages/Learn/Yoga/Yoga-Learn-Beginner")),
-  "yoga-learn-intermediate": lazy(() => import("./pages/Learn/Yoga/Yoga-Learn-Intermediate")),
-  "yoga-learn-advanced": lazy(() => import("./pages/Learn/Yoga/Yoga-Learn-Advanced")),
-  "pilates-learn-beginner": lazy(() => import("./pages/Learn/Pilates/Pilates-Learn-Beginner")),
-  "pilates-learn-intermediate": lazy(() => import("./pages/Learn/Pilates/Pilates-Learn-Intermediate")),
-  "pilates-learn-advanced": lazy(() => import("./pages/Learn/Pilates/Pilates-Learn-Advanced")),
   "yoga-practice-beginner": lazy(() => import("./pages/Practice/Yoga/Yoga-Practice-Beginner")),
   "yoga-practice-intermediate": lazy(() => import("./pages/Practice/Yoga/Yoga-Practice-Intermediate")),
   "yoga-practice-advanced": lazy(() => import("./pages/Practice/Yoga/Yoga-Practice-Advanced")),
@@ -69,6 +63,9 @@ function AppRoutes({ account, loading = false }: { account?: Account; loading?: 
           <Route path={practice.path} element={<MovementCatalog mode="Practice" />} />
           <Route element={<ActivitySession accountId={account?.id} />}>
             <Route path={individualLessonPath} element={<LessonRoute />} />
+            {guidedSequences.map((sequence) => (
+              <Route key={sequence.path} path={sequence.path} element={<LessonRoute sequence={sequence} />} />
+            ))}
             <Route element={<LegacyStyles />}>
               {Object.entries(activities).map(([path, Screen]) => (
                 <Route key={path} path={path} element={<Screen />} />

@@ -1,11 +1,17 @@
 import { useState, type ReactNode } from "react";
-import { RiArrowLeftLine, RiCheckboxCircleLine } from "react-icons/ri";
+import { RiArrowLeftLine } from "react-icons/ri";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
 import { Button } from "../../components/ui/button";
 import type { Movement } from "../../movements/catalog";
+import { progressUnits } from "../../movements/levels";
 import { learn } from "../../navigation";
 
-type LessonProps = {
+export type LessonControls = {
+  sequence?: { target: number; position: number; total: number; next?: string };
+  onComplete: (count: number) => void;
+};
+
+type LessonProps = LessonControls & {
   movement: Movement;
   children: ReactNode;
   feedback: string;
@@ -14,36 +20,33 @@ type LessonProps = {
   timer?: ReactNode;
 };
 
-export function IndividualLesson({ movement, children, feedback, positive, count, timer }: LessonProps) {
+function focusTitle(title: HTMLHeadingElement | null) {
+  title?.focus();
+}
+
+export function LessonView({
+  movement, children, feedback, positive, count, timer, sequence, onComplete,
+}: LessonProps) {
   const { state } = useLocation();
   const navigation = useNavigationType();
   // A reload or history traversal can retain the catalog link’s state.
   const [started, setStarted] = useState(navigation === "PUSH" && state?.openCamera === true);
-  const [result, setResult] = useState<number>();
   const { discipline, difficulty, name, image, instructions } = movement;
-  const unit = discipline === "Yoga" ? "round" : "repetition";
-
-  if (result !== undefined) {
-    return (
-      <section className="mx-auto max-w-lg px-5 py-16 text-center">
-        <RiCheckboxCircleLine aria-hidden size={56} className="mx-auto text-emerald-700" />
-        <h1 className="mt-4 text-3xl font-extrabold" tabIndex={-1} ref={(title) => title?.focus()}>
-          Lesson complete
-        </h1>
-        <p className="my-6 text-lg">{name} · {result} {unit}{result === 1 ? "" : "s"}</p>
-        <Button asChild><Link to={learn.path}>Back to Learn</Link></Button>
-      </section>
-    );
-  }
+  const unit = progressUnits[discipline];
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
       <header className="mb-5 flex items-center justify-between gap-3">
-        <div>
-          <p className="text-sm font-bold text-rust">{discipline} · {difficulty}</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">{name}</h1>
+        <div aria-live="polite" aria-atomic="true">
+          <p className="text-sm font-bold text-rust">
+            {discipline} · {difficulty}
+            {sequence && ` · ${discipline === "Yoga" ? "Pose" : "Exercise"} ${sequence.position} of ${sequence.total}`}
+          </p>
+          <h1 ref={focusTitle} tabIndex={-1} className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">
+            {name}
+          </h1>
         </div>
-        <Button asChild variant="outline" className="px-3">
+        <Button asChild variant="outline" className="shrink-0 px-3">
           <Link to={learn.path}><RiArrowLeftLine aria-hidden /> Back to Learn</Link>
         </Button>
       </header>
@@ -62,11 +65,19 @@ export function IndividualLesson({ movement, children, feedback, positive, count
               {timer}
               <div>
                 <p className="text-sm font-bold capitalize">{unit}s</p>
-                <p className="text-2xl font-extrabold tabular-nums">{count}</p>
+                <p className="text-2xl font-extrabold tabular-nums">
+                  {count}{sequence && ` / ${sequence.target}`}
+                </p>
               </div>
-              <Button className="w-full sm:ml-auto sm:w-auto" disabled={count < 1} onClick={() => setResult(count)}>
-                Mark as complete
-              </Button>
+              {sequence ? (
+                <p className="text-sm font-bold sm:ml-auto">
+                  {sequence.next ? `Up next: ${sequence.next}` : "Final movement"}
+                </p>
+              ) : (
+                <Button className="w-full sm:ml-auto sm:w-auto" disabled={count < 1} onClick={() => onComplete(count)}>
+                  Mark as complete
+                </Button>
+              )}
             </div>
           </div>
           <p className="mt-3 text-center text-sm text-ink/75">
