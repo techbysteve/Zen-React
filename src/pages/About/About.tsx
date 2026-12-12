@@ -76,8 +76,7 @@ export default function About() {
         <p className="mt-3 max-w-3xl leading-relaxed">
           Zen uses MoveNet for Yoga and MediaPipe for Pilates to locate points such as
           your shoulders, hips, and knees. It compares their positions on your device
-          to the movement you chose. The app runs on React, uses Firebase for accounts
-          and saved progress, and is hosted on Vercel.
+          to the movement you chose. The app runs on React, uses Convex Auth for accounts, and is hosted on Vercel.
         </p>
       </section>
 

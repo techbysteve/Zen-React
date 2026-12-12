@@ -24,3 +24,6 @@ yarn-error.log*
 desktop.ini
 folder.ico
 firebase-rules.txt
+
+# Local Convex deployment data
+.convex/

@@ -6,7 +6,6 @@ import { PilatesImages } from "../../../pilatesposedata/PilatesImages";
 import { PilatesInstructions } from "../../../pilatesposedata/PilatesInstructions";
 import useState from "react-usestateref";
 import DropDown from "../../../components/DropDown/DropDown";
-import { usePracticeCounter } from "../../../legacy/usePracticeCounter";
 import RotateDevice from "../../../components/RotateDevice/RotateDevice";
 import "./Pilates-Practice-Beginner.css";
 
@@ -63,10 +62,8 @@ function Pilates_Practice() {
   const [currentPose, setCurrentPose, currentPoseRef] = useState("Right Curl");
   const [toggleImage, setToggleImage] = useState(true);
 
-  const updateCounter = usePracticeCounter();
   function incrementCounter() {
     setCounter((prevCounter) => prevCounter + 1);
-    updateCounter(currentPoseRef.current);
   }
   function resetCounter() {
     setCounter(0);

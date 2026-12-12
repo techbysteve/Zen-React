@@ -6,7 +6,6 @@ import Webcam from "react-webcam";
 import { POINTS, keypointConnections } from "../../../utils/data";
 import { drawPoint, drawSegment } from "../../../utils/helper";
 import DropDown from "../../../components/DropDown/DropDown";
-import { usePracticeCounter } from "../../../legacy/usePracticeCounter";
 import { landmarks_to_embedding } from "../../../tflib/FeatureVectorExtractor";
 import { YogaImages } from "../../../yogaposedata/YogaImages";
 import { YogaInstructions } from "../../../yogaposedata/YogaInstructions";
@@ -37,10 +36,8 @@ function Yoga() {
   const [loading, setLoading] = useState(true);
   const [toggleImage, setToggleImage] = useState(true);
 
-  const updateCounter = usePracticeCounter();
   function incrementRound() {
     setRound((prevRound) => prevRound + 1);
-    updateCounter(currentPoseRef.current);
   }
   useEffect(() => {
     runMovenet();
