@@ -74,7 +74,9 @@ export function IndividualLesson({ movement, children, feedback, positive, count
           </p>
         </div>
         <div>
-          <img src={image} alt={`${name} reference`} className="mx-auto h-40 w-full rounded-2xl bg-orange-50 object-contain p-3 lg:h-48" />
+          <div className="h-40 rounded-2xl bg-orange-50 p-3 lg:h-48">
+            <img src={image} alt={`${name} reference`} className="size-full object-contain mix-blend-multiply" />
+          </div>
           <h2 className="mt-5 mb-3 text-xl font-extrabold">Instructions</h2>
           <p className="leading-relaxed whitespace-pre-line text-ink/85">{instructions}</p>
         </div>
