@@ -5,20 +5,19 @@ import { ConvexReactClient, useConvexAuth, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { AppShell, type Account } from "./components/AppShell";
 import { Button } from "./components/ui/button";
-import { about, dashboard, tutorials, userGuide } from "./navigation";
+import { about, dashboard, learn, practice, tutorials, userGuide } from "./navigation";
 import Landing from "./pages/Landing/Landing";
 
 const LegacyStyles = lazy(() => import("./legacy/LegacyStyles"));
 const About = lazy(() => import("./pages/About/About"));
 const Tutorials = lazy(() => import("./pages/Tutorials/Tutorials"));
+const MovementCatalog = lazy(() => import("./pages/MovementCatalog"));
 const UserGuide = lazy(() => import("./pages/UserGuide/UserGuide"));
 const AccountPage = lazy(() => import("./pages/Account/AccountPage"));
 const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard"));
 const FourOhFour = lazy(() => import("./pages/FourOhFour/FourOhFour"));
 
 const activities = {
-  "selection-learn": lazy(() => import("./pages/SelectionLearn/SelectionLearn")),
-  "selection-practice": lazy(() => import("./pages/SelectionPractice/SelectionPractice")),
   "yoga-learn-beginner": lazy(() => import("./pages/Learn/Yoga/Yoga-Learn-Beginner")),
   "yoga-learn-intermediate": lazy(() => import("./pages/Learn/Yoga/Yoga-Learn-Intermediate")),
   "yoga-learn-advanced": lazy(() => import("./pages/Learn/Yoga/Yoga-Learn-Advanced")),
@@ -65,6 +64,8 @@ function AppRoutes({ account, loading = false }: { account?: Account; loading?: 
           <Route path="aboutus" element={<Navigate to={about.path} replace />} />
           <Route path={tutorials.path} element={<Tutorials />} />
           <Route path={userGuide.path} element={<UserGuide />} />
+          <Route path={learn.path} element={<MovementCatalog mode="Learn" />} />
+          <Route path={practice.path} element={<MovementCatalog mode="Practice" />} />
           <Route element={<LegacyStyles />}>
             <Route element={<ActivitySession accountId={account?.id} />}>
               {Object.entries(activities).map(([path, Screen]) => (

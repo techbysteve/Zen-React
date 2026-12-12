@@ -1,3 +1,4 @@
+import { useInitialMovementIndex, yogaLevel } from "../../../legacy/movements";
 import { useYogaCamera } from "../../../legacy/useYogaCamera";
 import React, { useRef, useEffect } from "react";
 import useState from "react-usestateref";
@@ -12,22 +13,17 @@ import ClipLoader from "react-spinners/ClipLoader";
 import RotateDevice from "../../../components/RotateDevice/RotateDevice";
 import Confetti from "react-confetti";
 import "./Yoga-Learn-Intermediate.css";
-let poseList = [
-  { name: "camel" },
-  { name: "plank" },
-  { name: "upward_dog" },
-  { name: "warrior1" },
-  { name: "warrior2" },
-  { name: "no_pose" },
-];
+const { poseList, classNumbers } = yogaLevel("Intermediate");
+
 function Yoga() {
+  const initialIndex = useInitialMovementIndex(poseList);
   const holding = useRef(false);
   const skeletonColor = useRef("rgb(160, 32, 240)");
-  const poseIndex = useRef(0);
+  const poseIndex = useRef(initialIndex);
   const webcamRef = useRef(null);
   const canvasRef = useRef(null);
   const [sparkles, setSparkles] = useState(false);
-  const [currentPose, setCurrentPose, currentPoseRef] = useState("camel");
+  const [currentPose, setCurrentPose, currentPoseRef] = useState(poseList[initialIndex].name);
   const [startingTime, setStartingTime] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [poseTime, setPoseTime] = useState(0);
@@ -40,16 +36,14 @@ function Yoga() {
   }
   function incrementPose() {
     const currentPoseIndex = ++poseIndex.current;
-    if (currentPoseIndex === 5) {
-      setCurrentPose(poseList[poseList.length - 1].name);
+    if (currentPoseIndex === poseList.length) {
+      setCurrentPose("no_pose");
       setSparkles(true);
       setTimeout(function () {
         setSparkles(false);
       }, 30000);
-      console.log(poseList[poseList.length - 1].name);
-    } else if (currentPoseIndex < 5) {
+    } else if (currentPoseIndex < poseList.length) {
       setCurrentPose(poseList[currentPoseIndex].name);
-      console.log(poseList[currentPoseIndex].name);
     }
   }
 
@@ -76,15 +70,6 @@ function Yoga() {
       }
     }
   }, [currentTime]);
-
-  const CLASS_NO = {
-    camel: 0,
-    no_pose: 1,
-    plank: 2,
-    upward_dog: 3,
-    warrior1: 4,
-    warrior2: 5,
-  };
 
   const detectPose = async (detector, poseClassifier) => {
     if (
@@ -128,7 +113,7 @@ function Yoga() {
         const classification = poseClassifier.predict(processedInput);
         //console.log(classification);
         classification.array().then((data) => {
-          const classNo = CLASS_NO[currentPoseRef.current];
+          const classNo = classNumbers[currentPoseRef.current];
           //console.log(data[0][classNo]);
           //console.log(currentPoseRef.current);
           if (data[0][classNo] < 0.75) {

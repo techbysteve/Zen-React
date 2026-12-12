@@ -1,4 +1,5 @@
-import { drawPilatesOverlay, usePilatesCamera } from "../../../legacy/pilatesCamera";
+import { pilatesLevel, useInitialMovementIndex } from "../../../legacy/movements";
+import { drawPilatesOverlay, pilatesPosition, usePilatesCamera } from "../../../legacy/pilatesCamera";
 import React, { useRef, useEffect } from "react";
 import Webcam from "react-webcam";
 import { MinimalFooter } from "../../../containers";
@@ -9,57 +10,16 @@ import DropDown from "../../../components/DropDown/DropDown";
 import RotateDevice from "../../../components/RotateDevice/RotateDevice";
 import "./Pilates-Practice-Intermediate.css";
 
-const radians_to_degrees = (rad) => (rad * 180.0) / Math.PI;
-function find_angle(p1, p2, p3) {
-  //angle between 3 points
-  let angle_radians =
-    Math.atan2(p3.y - p2.y, p3.x - p2.x) - Math.atan2(p1.y - p2.y, p1.x - p2.x);
-  let angle_degrees = radians_to_degrees(angle_radians);
-  if (angle_degrees > 180.0) {
-    angle_degrees = 360 - angle_degrees;
-  }
-  return angle_degrees;
-}
+const exercise_pack = pilatesLevel("Intermediate");
 
 function Pilates_Practice() {
-  var exercise_pack = [
-    {
-      name: "Lunges",
-      pose_landmark_1: 23,
-      pose_landmark_2: 25,
-      pose_landmark_3: 27,
-      max_angle: 175,
-      min_angle: 95,
-    },
-    {
-      name: "Side Lunge",
-      pose_landmark_1: 23,
-      pose_landmark_2: 24,
-      pose_landmark_3: 26,
-      max_angle: 110,
-      min_angle: 90,
-    },
-    {
-      name: "Squats",
-      pose_landmark_1: 23,
-      pose_landmark_2: 25,
-      pose_landmark_3: 27,
-      max_angle: 175,
-      min_angle: 89,
-    },
-  ]; //pose array
-  // var current_exercise_index = 0;
+  const initialIndex = useInitialMovementIndex(exercise_pack);
 
   const webcamRef = useRef(null);
   const canvasRef = useRef(null);
-  var poseResults;
-  var current_exercise;
-  var stage;
-  var angle_deg;
-
-  stage = null;
+  let stage = null;
   const [counter, setCounter] = useState(0); //hook to deal with counter
-  const [currentPose, setCurrentPose, currentPoseRef] = useState("Lunges");
+  const [currentPose, setCurrentPose, currentPoseRef] = useState(exercise_pack[initialIndex].name);
 
   const [toggleImage, setToggleImage] = useState(true);
 
@@ -125,23 +85,14 @@ function Pilates_Practice() {
       drawPilatesOverlay(canvasCtx, results);
       canvasCtx.restore();
 
-      poseResults = results.poseWorldLandmarks;
-      current_exercise = exercise_pack.find(
+      const current_exercise = exercise_pack.find(
         (current_exercise) => current_exercise.name === currentPoseRef.current
       );
 
-      angle_deg = find_angle(
-        poseResults[current_exercise.pose_landmark_1],
-        poseResults[current_exercise.pose_landmark_2],
-        poseResults[current_exercise.pose_landmark_3]
-      );
-
-      if (angle_deg > current_exercise.max_angle) {
-        stage = "down";
-      }
-      if (angle_deg < current_exercise.min_angle && stage === "down") {
-        stage = "up";
-
+      const position = pilatesPosition(results.poseWorldLandmarks, current_exercise.angle);
+      if (position === "start") stage = "start";
+      if (position === "target" && stage === "start") {
+        stage = "target";
         incrementCounter();
         console.log(current_exercise.name);
       }
