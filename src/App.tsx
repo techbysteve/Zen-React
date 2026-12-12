@@ -62,10 +62,12 @@ function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
           <Route path={userGuide.path} element={<UserGuide />} />
           <Route path={learn.path} element={<MovementCatalog />} />
           <Route element={<ActivitySession accountId={account?.id} />}>
-            <Route path={individualLessonPath} element={<LessonRoute />} />
-            {guidedSequences.map((sequence) => (
-              <Route key={sequence.path} path={sequence.path} element={<LessonRoute sequence={sequence} />} />
-            ))}
+            <Route element={loading ? loadingAccount : <Outlet />}>
+              <Route path={individualLessonPath} element={<LessonRoute accountId={account?.id} />} />
+              {guidedSequences.map((sequence) => (
+                <Route key={sequence.path} path={sequence.path} element={<LessonRoute accountId={account?.id} sequence={sequence} />} />
+              ))}
+            </Route>
             <Route element={loading && !practiceSession.session ? loadingAccount : <Outlet />}>
               <Route path={practice.path} element={<PracticeRoute {...practiceSession} />} />
               {practiceLevels.map((level) => (

@@ -9,6 +9,7 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as learn from "../learn.js";
 import type * as practice from "../practice.js";
 import type * as users from "../users.js";
 
@@ -20,6 +21,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  learn: typeof learn;
   practice: typeof practice;
   users: typeof users;
 }>;

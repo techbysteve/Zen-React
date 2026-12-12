@@ -1,12 +1,13 @@
 import { useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { RiArrowRightUpLine, RiCloseLine, RiHeartFill, RiMenu3Line } from "react-icons/ri";
+import type { Id } from "../../convex/_generated/dataModel";
 import { about, dashboard, learn, practice, tutorials, userGuide } from "../navigation";
 import logo from "../assets/logo.png";
 import { Button } from "./ui/button";
 
 export type Account = {
-  id: string;
+  id: Id<"users">;
   label: string;
   signOut: () => Promise<void>;
 };

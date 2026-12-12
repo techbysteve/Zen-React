@@ -2,6 +2,10 @@ import type { SessionSummary } from "../Practice/session";
 
 export const disciplineColors = { Yoga: "#ed8052", Pilates: "#9981cf" };
 
+export const historyDate = new Intl.DateTimeFormat(undefined, {
+  day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
+});
+
 export function localDay(timestamp: number, offset = 0) {
   const date = new Date(timestamp);
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset).getTime();
