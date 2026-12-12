@@ -24,7 +24,7 @@ export default function MovementCatalog({ practice, initialMovement }: CatalogPr
   const [selected, setSelected] = useState(initialMovement);
 
   return (
-    <section className="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-10">
+    <section className="page-width py-8 sm:py-12">
       <header className="flex flex-wrap items-center justify-between gap-6">
         <div>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{practice ? "Practice" : "Learn"}</h1>

@@ -7,7 +7,7 @@ import { tutorials } from "../../navigation";
 
 export default function UserGuide() {
   return (
-    <article className="mx-auto max-w-3xl px-6 py-12 leading-relaxed sm:py-16">
+    <article className="page-width py-12 leading-relaxed sm:py-16">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">User guide</h1>
         <Button asChild variant="outline">

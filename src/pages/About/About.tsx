@@ -50,7 +50,7 @@ const team = [
 
 export default function About() {
   return (
-    <article className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
+    <article className="page-width py-12 sm:py-16">
       <header className="flex items-center justify-between gap-8">
         <div className="max-w-2xl">
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">About Zen</h1>

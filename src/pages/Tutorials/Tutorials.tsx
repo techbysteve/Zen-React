@@ -14,7 +14,7 @@ export default function Tutorials() {
   const results = tutorials.filter(({ title }) => title.toLowerCase().includes(term));
 
   return (
-    <section className="mx-auto max-w-7xl px-6 py-12 lg:px-10">
+    <section className="page-width py-12">
       <header className="flex flex-wrap items-center justify-between gap-6">
         <div>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Tutorials</h1>
