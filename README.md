@@ -48,7 +48,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open the URL Vite prints, usually [localhost:5173](http://localhost:5173). The landing page and public About page work without an environment file. No camera or account is needed to open them.
+Open the URL Vite prints, usually [localhost:5173](http://localhost:5173). The landing page, About, Tutorials, and user guide work without an environment file, account, or camera. Tutorial videos stream from YouTube. The original user guide PDF is bundled with the app.
 
 Run the following commands from the project root to check types, build, and serve the production output locally.
 
@@ -64,7 +64,7 @@ Deploy `dist/` at the site root. Serve existing files first (including `/manifes
 
 ## Optional legacy Firebase setup
 
-The old account screens, Dashboard, Learn, Practice, Tutorials, signed-in About page and user guide still use the legacy sign-in flow. Without Firebase configuration these routes explain that sign-in is unavailable. With configuration, protected routes redirect guests to sign-in.
+The old account screens, Dashboard, Learn, and Practice still use the legacy sign-in flow. Without Firebase configuration these routes explain that sign-in is unavailable. With configuration, protected routes redirect guests to sign-in.
 
 1. Copy `.env.example` to `.env.local`. Use the public web app settings from a development Firebase project with email/password authentication and Firestore enabled. The legacy app reads and writes the `users` collection.
 2. Fill in the API key, auth domain, project ID and app ID. The storage bucket and messaging sender ID are optional. Replace old `REACT_APP_FIREBASE_*` names with the corresponding `VITE_FIREBASE_*` names.

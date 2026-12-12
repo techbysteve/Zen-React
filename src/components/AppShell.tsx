@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { RiCloseLine, RiMenu3Line } from "react-icons/ri";
-import { dashboard, learn, practice } from "../navigation";
+import { about, dashboard, learn, practice, tutorials, userGuide } from "../navigation";
 import logo from "../assets/logo.png";
 import { Button } from "./ui/button";
 
@@ -18,9 +18,9 @@ function Navigation({ account }: { account?: Account }) {
     ...(account ? [dashboard] : []),
     learn,
     practice,
-    { label: "Tutorials", path: "/tutorials" },
-    { label: "User guide", path: "/instructions" },
-    { label: "About", path: account ? "/about" : "/aboutus" },
+    tutorials,
+    userGuide,
+    about,
   ];
 
   return (

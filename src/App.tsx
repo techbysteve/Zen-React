@@ -1,12 +1,15 @@
 import { lazy, Suspense } from "react";
-import { Link, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { SessionShell, PrivateRoute } from "./legacy/Session";
 import { Button } from "./components/ui/button";
+import { about, tutorials, userGuide } from "./navigation";
 import Landing from "./pages/Landing/Landing";
 
 const LegacyStyles = lazy(() => import("./legacy/LegacyStyles"));
-const AboutUsLanding = lazy(() => import("./pages/AboutUsLanding/AboutUsLanding"));
+const About = lazy(() => import("./pages/About/About"));
+const Tutorials = lazy(() => import("./pages/Tutorials/Tutorials"));
+const UserGuide = lazy(() => import("./pages/UserGuide/UserGuide"));
 const Login = lazy(() => import("./pages/Login/Login"));
 const Signup = lazy(() => import("./pages/Signup/Signup"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword/ForgotPassword"));
@@ -14,9 +17,6 @@ const FourOhFour = lazy(() => import("./pages/FourOhFour/FourOhFour"));
 
 const privateScreens = {
   dashboard: lazy(() => import("./pages/Dashboard/Dashboard")),
-  tutorials: lazy(() => import("./pages/Tutorials/Tutorials")),
-  instructions: lazy(() => import("./pages/Instructions/Instructions")),
-  about: lazy(() => import("./pages/AboutUs/AboutUs")),
   "selection-learn": lazy(() => import("./pages/SelectionLearn/SelectionLearn")),
   "selection-practice": lazy(() => import("./pages/SelectionPractice/SelectionPractice")),
   "yoga-learn-beginner": lazy(() => import("./pages/Learn/Yoga/Yoga-Learn-Beginner")),
@@ -57,8 +57,11 @@ export default function App() {
         <Routes>
           <Route element={<SessionShell />}>
             <Route index element={<Landing />} />
+            <Route path={about.path} element={<About />} />
+            <Route path="aboutus" element={<Navigate to={about.path} replace />} />
+            <Route path={tutorials.path} element={<Tutorials />} />
+            <Route path={userGuide.path} element={<UserGuide />} />
             <Route element={<LegacyStyles />}>
-              <Route path="aboutus" element={<AboutUsLanding />} />
               <Route path="*" element={<FourOhFour />} />
             </Route>
             <Route element={<AccountRoutes />}>

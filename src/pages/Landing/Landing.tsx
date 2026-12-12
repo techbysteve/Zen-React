@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { RiArrowRightLine, RiPlayCircleLine } from "react-icons/ri";
 import yoga from "../../assets/5184243.jpg";
 import { Button } from "../../components/ui/button";
-import { dashboard, learn, practice } from "../../navigation";
+import { about, dashboard, learn, practice, tutorials } from "../../navigation";
 
 const features = [
   { ...learn, description: "Follow step-by-step instructions for Yoga poses and Pilates exercises." },
@@ -22,16 +22,15 @@ export default function Landing() {
             Learn a new pose or refine a familiar movement. Zen uses your camera
             to give you live feedback on your form.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap gap-3 max-sm:[&_a]:px-4">
             <Button asChild>
-              <Link to="/aboutus">About Zen <RiArrowRightLine aria-hidden size={18} /></Link>
+              <Link to={tutorials.path}><RiPlayCircleLine aria-hidden size={20} /> Browse tutorials</Link>
             </Button>
             <Button asChild variant="outline">
-              <a href="https://youtu.be/HMg_S0wZCpE">
-                <RiPlayCircleLine aria-hidden size={20} /> Watch demo
-              </a>
+              <Link to={about.path}>About Zen <RiArrowRightLine aria-hidden size={18} /></Link>
             </Button>
           </div>
+          <p className="mt-4 text-sm text-ink/75">Watch tutorials without an account or camera.</p>
         </div>
         <img src={yoga} alt="" width="2000" height="2000" className="mx-auto w-full max-w-xl" />
       </section>

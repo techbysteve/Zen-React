@@ -1,0 +1,59 @@
+import { Link } from "react-router-dom";
+import { RiArrowRightLine, RiFilePdf2Line } from "react-icons/ri";
+import manual from "../../assets/manual.pdf";
+import { Button } from "../../components/ui/button";
+import { tutorials } from "../../navigation";
+
+export default function UserGuide() {
+  return (
+    <article className="mx-auto max-w-3xl px-6 py-12 leading-relaxed sm:py-16">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">User guide</h1>
+        <Button asChild variant="outline">
+          <a href={manual}><RiFilePdf2Line aria-hidden size={20} /> Open original PDF</a>
+        </Button>
+      </header>
+
+      <section className="my-8 rounded-2xl bg-orange-50 p-6">
+        <h2 className="text-2xl font-extrabold">Watch a demonstration</h2>
+        <p className="mt-2 mb-5">
+          Open Tutorials and search for a Yoga pose or Pilates exercise by name.
+          Choose a video to see the player. You can watch without signing in or using your camera.
+        </p>
+        <Button asChild>
+          <Link to={tutorials.path}>Browse tutorials <RiArrowRightLine aria-hidden /></Link>
+        </Button>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-extrabold">Get live feedback</h2>
+        <p>
+          Use a phone, tablet, or computer with a camera, an internet connection,
+          and a browser with JavaScript enabled.
+        </p>
+        <ol className="list-decimal space-y-3 pl-5 marker:font-bold marker:text-rust">
+          <li>Sign in or choose <strong>Sign up</strong> to create an account with your email and password.</li>
+          <li>
+            Choose <strong>Learn</strong> for instructions or <strong>Practice</strong> to work on
+            familiar movements. Select Yoga or Pilates, choose a difficulty, then select Go.
+          </li>
+          <li>Allow camera access when prompted. Step back until your whole body is in view.</li>
+          <li>Open the <strong>Dashboard</strong> to see your Practice totals for each pose or exercise.</li>
+        </ol>
+      </section>
+
+      <section className="mt-8 space-y-4 border-t border-ink/15 pt-8">
+        <h2 className="text-2xl font-extrabold">Install Zen</h2>
+        <p>
+          On a computer or Android device, look for the install option in your browser’s
+          address bar or menu. On iPhone or iPad, open Zen in Safari, tap Share, then
+          choose Add to Home Screen.
+        </p>
+        <p className="text-sm text-ink/75">
+          The original May 2022 PDF includes detailed system requirements and installation
+          instructions. Some screens and account requirements have changed since then.
+        </p>
+      </section>
+    </article>
+  );
+}
