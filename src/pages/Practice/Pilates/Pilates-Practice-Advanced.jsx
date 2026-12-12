@@ -1,15 +1,12 @@
-import { startPilatesCamera } from "../../../legacy/pilatesCamera";
+import { drawPilatesOverlay, usePilatesCamera } from "../../../legacy/pilatesCamera";
 import React, { useRef, useEffect } from "react";
-import { POSE_CONNECTIONS } from "@mediapipe/pose";
-import { drawConnectors as connect, drawLandmarks as land } from "@mediapipe/drawing_utils";
 import Webcam from "react-webcam";
 import { MinimalFooter } from "../../../containers";
 import { PilatesImages } from "../../../pilatesposedata/PilatesImages";
 import { PilatesInstructions } from "../../../pilatesposedata/PilatesInstructions";
 import useState from "react-usestateref";
 import DropDown from "../../../components/DropDown/DropDown";
-import { fstore } from "../../../firebaseconfig/firebaseconfig";
-import { updateDoc, doc } from "firebase/firestore";
+import { usePracticeCounter } from "../../../legacy/usePracticeCounter";
 import RotateDevice from "../../../components/RotateDevice/RotateDevice";
 import "./Pilates-Practice-Advanced.css";
 
@@ -60,26 +57,10 @@ function Pilates_Practice() {
 
   const [toggleImage, setToggleImage] = useState(true);
 
-  const handleUpdate = async () => {
-    console.log(parseInt(localStorage.getItem(currentPoseRef.current)) + 1);
-    try {
-      const dataRef = doc(fstore, "users", localStorage.getItem("id"));
-
-      await updateDoc(dataRef, {
-        [currentPoseRef.current]:
-          parseInt(localStorage.getItem(currentPoseRef.current)) + 1,
-      });
-      localStorage.setItem(
-        currentPoseRef.current,
-        parseInt(localStorage.getItem(currentPoseRef.current)) + 1
-      );
-    } catch (err) {
-      console.log(err);
-    }
-  };
+  const updateCounter = usePracticeCounter();
   function incrementCounter() {
     setCounter((prevCounter) => prevCounter + 1);
-    handleUpdate();
+    updateCounter(currentPoseRef.current);
   }
   function resetCounter() {
     setCounter(0);
@@ -137,14 +118,7 @@ function Pilates_Practice() {
       );
 
       canvasCtx.globalCompositeOperation = "source-over";
-      connect(canvasCtx, results.poseLandmarks, POSE_CONNECTIONS, {
-        color: "#ff5500",
-        lineWidth: 4,
-      });
-      land(canvasCtx, results.poseLandmarks, {
-        color: "#42ff52",
-        lineWidth: 2,
-      });
+      drawPilatesOverlay(canvasCtx, results);
       canvasCtx.restore();
 
       poseResults = results.poseWorldLandmarks;
@@ -187,10 +161,7 @@ function Pilates_Practice() {
     } catch (error) {}
   }
 
-  useEffect(() => {
-    const video = webcamRef.current?.video;
-    if (video) return startPilatesCamera(video, onResults);
-  }, []);
+  usePilatesCamera(webcamRef, onResults);
   if (window.innerWidth < 640) {
     return <RotateDevice />;
   } else {

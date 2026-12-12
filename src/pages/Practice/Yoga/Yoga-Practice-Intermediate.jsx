@@ -6,8 +6,7 @@ import Webcam from "react-webcam";
 import { POINTS, keypointConnections } from "../../../utils/data";
 import { drawPoint, drawSegment } from "../../../utils/helper";
 import DropDown from "../../../components/DropDown/DropDown";
-import { fstore } from "../../../firebaseconfig/firebaseconfig";
-import { updateDoc, doc } from "firebase/firestore";
+import { usePracticeCounter } from "../../../legacy/usePracticeCounter";
 import { landmarks_to_embedding } from "../../../tflib/FeatureVectorExtractor";
 import { YogaImages } from "../../../yogaposedata/YogaImages";
 import { YogaInstructions } from "../../../yogaposedata/YogaInstructions";
@@ -38,26 +37,10 @@ function Yoga() {
   const [loading, setLoading] = useState(true);
   const [toggleImage, setToggleImage] = useState(true);
 
-  const handleUpdate = async () => {
-    console.log(parseInt(localStorage.getItem(currentPoseRef.current)) + 1);
-    try {
-      const dataRef = doc(fstore, "users", localStorage.getItem("id"));
-
-      await updateDoc(dataRef, {
-        [currentPoseRef.current]:
-          parseInt(localStorage.getItem(currentPoseRef.current)) + 1,
-      });
-      localStorage.setItem(
-        currentPoseRef.current,
-        parseInt(localStorage.getItem(currentPoseRef.current)) + 1
-      );
-    } catch (err) {
-      console.log(err);
-    }
-  };
+  const updateCounter = usePracticeCounter();
   function incrementRound() {
     setRound((prevRound) => prevRound + 1);
-    handleUpdate();
+    updateCounter(currentPoseRef.current);
   }
   useEffect(() => {
     runMovenet();

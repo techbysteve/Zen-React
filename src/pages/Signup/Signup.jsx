@@ -3,7 +3,7 @@ import { Form, Button, Card, Alert, Container } from "react-bootstrap";
 import { useAuth } from "../../contexts/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import { query, getDocs, collection, where, addDoc } from "firebase/firestore";
-import { fstore } from "../../firebaseconfig/firebaseconfig";
+import { fstore } from "../../legacy/store";
 
 export default function Signup() {
   const emailRef = useRef();

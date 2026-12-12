@@ -60,7 +60,7 @@ bun run preview
 
 Bun and Vite replace Yarn and Create React App. Use `bun add` to change dependencies and commit the resulting `bun.lock`. The development command replaces `yarn start`. The production command replaces `yarn build` and emits `dist/`. Vite transpiles TypeScript during builds, so run the type check separately.
 
-Deploy `dist/` at the site root. Serve existing files first (including `/manifest.json`, icons, and hashed assets), then fall back to `/index.html` for application routes. This lets React Router handle direct URLs and refreshes. The included Vercel rewrite handles that fallback.
+Deploy `dist/` at the site root. Serve existing files first (including `/manifest.json`, icons, and hashed assets), then fall back to `/index.html` for application routes. This lets React Router handle direct URLs and refreshes. The included Vercel configuration handles that fallback and caches fingerprinted assets. Keep serving the retirement worker at `/service-worker.js` so existing installs can stop serving the old cached app. This build needs a connection.
 
 ## Optional legacy Firebase setup
 

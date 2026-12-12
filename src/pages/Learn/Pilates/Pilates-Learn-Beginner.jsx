@@ -1,7 +1,5 @@
-import { startPilatesCamera } from "../../../legacy/pilatesCamera";
-import React, { useRef, useEffect } from "react";
-import { POSE_CONNECTIONS } from "@mediapipe/pose";
-import { drawConnectors as connect, drawLandmarks as land } from "@mediapipe/drawing_utils";
+import { drawPilatesOverlay, usePilatesCamera } from "../../../legacy/pilatesCamera";
+import React, { useRef } from "react";
 import Webcam from "react-webcam";
 import useState from "react-usestateref";
 import { MinimalFooter } from "../../../containers";
@@ -131,14 +129,7 @@ function Pilates() {
       );
 
       canvasCtx.globalCompositeOperation = "source-over";
-      connect(canvasCtx, results.poseLandmarks, POSE_CONNECTIONS, {
-        color: "#ff5500",
-        lineWidth: 4,
-      });
-      land(canvasCtx, results.poseLandmarks, {
-        color: "#42ff52",
-        lineWidth: 2,
-      });
+      drawPilatesOverlay(canvasCtx, results);
       canvasCtx.restore();
 
       poseResults = results.poseWorldLandmarks;
@@ -181,10 +172,7 @@ function Pilates() {
     } catch (error) {}
   }
 
-  useEffect(() => {
-    const video = webcamRef.current?.video;
-    if (video) return startPilatesCamera(video, onResults);
-  }, []);
+  usePilatesCamera(webcamRef, onResults);
   if (window.innerWidth < 640) {
     return <RotateDevice />;
   } else {

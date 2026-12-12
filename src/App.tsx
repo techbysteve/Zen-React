@@ -1,14 +1,10 @@
 import { lazy, Suspense } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { AppShell } from "./components/AppShell";
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { SessionShell, PrivateRoute } from "./legacy/Session";
 import { Button } from "./components/ui/button";
-import { hasFirebase } from "./legacy/config";
 import Landing from "./pages/Landing/Landing";
 
-const Session = lazy(() => import("./legacy/Session"));
-const PrivateRoute = lazy(async () => ({
-  default: (await import("./legacy/Session")).PrivateRoute,
-}));
 const LegacyStyles = lazy(() => import("./legacy/LegacyStyles"));
 const AboutUsLanding = lazy(() => import("./pages/AboutUsLanding/AboutUsLanding"));
 const Login = lazy(() => import("./pages/Login/Login"));
@@ -41,34 +37,43 @@ function Unavailable() {
   return (
     <section className="mx-auto max-w-xl px-6 py-20 text-center">
       <h1 className="text-3xl font-bold">Sign-in is unavailable</h1>
-      <p className="my-6">Account features haven’t been set up on this site yet. You can still explore Zen and watch the demo.</p>
+      <p className="my-6">We couldn’t connect to account services. You can still explore Zen and watch the demo.</p>
       <Button asChild><Link to="/">Back to Zen</Link></Button>
     </section>
   );
 }
 
+function AccountRoutes() {
+  const session = useAuth();
+  if (session === null) return <Unavailable />;
+  if (!session) return <p role="status">Loading account…</p>;
+  return <LegacyStyles />;
+}
+
 export default function App() {
   return (
     <Suspense fallback={<p role="status" className="p-6">Loading Zen…</p>}>
-      <Routes>
-        <Route element={hasFirebase ? <Session /> : <AppShell />}>
-          <Route index element={<Landing />} />
-          <Route element={<LegacyStyles />}>
-            <Route path="aboutus" element={<AboutUsLanding />} />
-            <Route path="*" element={<FourOhFour />} />
-          </Route>
-          <Route element={hasFirebase ? <LegacyStyles /> : <Unavailable />}>
-            <Route path="login" element={<Login />} />
-            <Route path="signup" element={<Signup />} />
-            <Route path="forgot-password" element={<ForgotPassword />} />
-            <Route element={<PrivateRoute />}>
-              {Object.entries(privateScreens).map(([path, Screen]) => (
-                <Route key={path} path={path} element={<Screen />} />
-              ))}
+      <AuthProvider>
+        <Routes>
+          <Route element={<SessionShell />}>
+            <Route index element={<Landing />} />
+            <Route element={<LegacyStyles />}>
+              <Route path="aboutus" element={<AboutUsLanding />} />
+              <Route path="*" element={<FourOhFour />} />
+            </Route>
+            <Route element={<AccountRoutes />}>
+              <Route path="login" element={<Login />} />
+              <Route path="signup" element={<Signup />} />
+              <Route path="forgot-password" element={<ForgotPassword />} />
+              <Route element={<PrivateRoute />}>
+                {Object.entries(privateScreens).map(([path, Screen]) => (
+                  <Route key={path} path={path} element={<Screen />} />
+                ))}
+              </Route>
             </Route>
           </Route>
-        </Route>
-      </Routes>
+        </Routes>
+      </AuthProvider>
     </Suspense>
   );
 }

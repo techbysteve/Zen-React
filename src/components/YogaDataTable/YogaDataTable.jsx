@@ -1,7 +1,7 @@
 import React from "react";
 import Table from "react-bootstrap/Table";
 import "./YogaDataTable.css";
-export default function YogaDataTable() {
+export default function YogaDataTable({ totals }) {
   return (
     <>
       <Table>
@@ -21,73 +21,73 @@ export default function YogaDataTable() {
           <tr>
             <td>Chair</td>
             <td>Beginner</td>
-            <td>{localStorage.getItem("chair")}</td>
+            <td>{totals["chair"]}</td>
           </tr>
           <tr>
             <td>Cobra</td>
             <td>Beginner</td>
-            <td>{localStorage.getItem("cobra")}</td>
+            <td>{totals["cobra"]}</td>
           </tr>
           <tr>
             <td>Goddess</td>
             <td>Beginner</td>
-            <td>{localStorage.getItem("goddess_pose")}</td>
+            <td>{totals["goddess_pose"]}</td>
           </tr>
           <tr>
             <td>Triangle</td>
             <td>Beginner</td>
-            <td>{localStorage.getItem("triangle")}</td>
+            <td>{totals["triangle"]}</td>
           </tr>
           <tr>
             <td>Tree</td>
             <td>Beginner</td>
-            <td>{localStorage.getItem("tree")}</td>
+            <td>{totals["tree"]}</td>
           </tr>
           <tr>
             <td>Camel</td>
             <td>Intermediate</td>
-            <td>{localStorage.getItem("camel")}</td>
+            <td>{totals["camel"]}</td>
           </tr>
           <tr>
             <td>Plank</td>
             <td>Intermediate</td>
-            <td>{localStorage.getItem("plank")}</td>
+            <td>{totals["plank"]}</td>
           </tr>
           <tr>
             <td>Upward Dog</td>
             <td>Intermediate</td>
-            <td>{localStorage.getItem("upward_dog")}</td>
+            <td>{totals["upward_dog"]}</td>
           </tr>
           <tr>
             <td>Warrior 1</td>
             <td>Intermediate</td>
-            <td>{localStorage.getItem("warrior1")}</td>
+            <td>{totals["warrior1"]}</td>
           </tr>
           <tr>
             <td>Warrior 2</td>
             <td>Intermediate</td>
-            <td>{localStorage.getItem("warrior2")}</td>
+            <td>{totals["warrior2"]}</td>
           </tr>
           <tr>
             <td>Bound Ankle</td>
             <td>Advanced</td>
-            <td>{localStorage.getItem("bound_ankle")}</td>
+            <td>{totals["bound_ankle"]}</td>
           </tr><tr>
             <td>Bridge</td>
             <td>Advanced</td>
-            <td>{localStorage.getItem("bridge")}</td>
+            <td>{totals["bridge"]}</td>
           </tr><tr>
             <td>Down Dog</td>
             <td>Advanced</td>
-            <td>{localStorage.getItem("down_dog")}</td>
+            <td>{totals["down_dog"]}</td>
           </tr><tr>
             <td>Gate</td>
             <td>Advanced</td>
-            <td>{localStorage.getItem("gate")}</td>
+            <td>{totals["gate"]}</td>
           </tr><tr>
             <td>Half Moon</td>
             <td>Advanced</td>
-            <td>{localStorage.getItem("half_moon")}</td>
+            <td>{totals["half_moon"]}</td>
           </tr>
         </tbody>
       </Table>

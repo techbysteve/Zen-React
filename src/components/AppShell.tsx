@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { RiCloseLine, RiMenu3Line } from "react-icons/ri";
+import { dashboard, learn, practice } from "../navigation";
 import logo from "../assets/logo.png";
 import { Button } from "./ui/button";
 
@@ -13,14 +14,14 @@ function Navigation({ account }: { account?: Account }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
-  const links: [string, string][] = [
-    ["Learn", "/selection-learn"],
-    ["Practice", "/selection-practice"],
-    ["Tutorials", "/tutorials"],
-    ["User guide", "/instructions"],
-    ["About", account ? "/about" : "/aboutus"],
+  const links = [
+    ...(account ? [dashboard] : []),
+    learn,
+    practice,
+    { label: "Tutorials", path: "/tutorials" },
+    { label: "User guide", path: "/instructions" },
+    { label: "About", path: account ? "/about" : "/aboutus" },
   ];
-  if (account) links.unshift(["Dashboard", "/dashboard"]);
 
   return (
     <nav
@@ -51,7 +52,7 @@ function Navigation({ account }: { account?: Account }) {
         id="navigation"
         className={`${open ? "flex" : "hidden"} w-full flex-col gap-1 lg:flex lg:w-auto lg:flex-1 lg:flex-row lg:items-center lg:justify-end`}
       >
-        {links.map(([label, path]) => (
+        {links.map(({ label, path }) => (
           <NavLink
             key={path}
             to={path}
