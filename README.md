@@ -33,7 +33,7 @@ Yoga, an ancient Indian art, is gaining popularity nowadays since it not only pr
 
 
 
-- **[Review](#features)** - The Review module, also known as the Dashboard, is used to visually describe the data from a pose or exercise.
+- **[Dashboard](#features)** - View saved progress for Yoga and Pilates.
 - **[Learn](#features)** - The Learn module can be used to learn new poses and exercises for yoga and pilates.
 - **[Practice](#features)** - The practice module can be utilised to perfect the poses and exercises that have been previously learned.
 - **[Tutorials](#features)** - A curated list of tutorials.
@@ -41,33 +41,40 @@ Yoga, an ancient Indian art, is gaining popularity nowadays since it not only pr
 
 # Developer Guide
 
-## Available Scripts
+Use [Bun](https://bun.sh/) 1.4.2, the version recorded in `package.json`. From a clean checkout, run
 
-In the project directory, you can run:
+```sh
+bun install --frozen-lockfile
+bun run dev
+```
 
-### `yarn start`
+Open the URL Vite prints, usually [localhost:5173](http://localhost:5173). The landing page and public About page work without an environment file. No camera or account is needed to open them.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Run the following commands from the project root to check types, build, and serve the production output locally.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```sh
+bun run typecheck
+bun run build
+bun run preview
+```
 
-### `yarn test`
+Bun and Vite replace Yarn and Create React App. Use `bun add` to change dependencies and commit the resulting `bun.lock`. The development command replaces `yarn start`. The production command replaces `yarn build` and emits `dist/`. Vite transpiles TypeScript during builds, so run the type check separately.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Deploy `dist/` at the site root. Serve existing files first (including `/manifest.json`, icons, and hashed assets), then fall back to `/index.html` for application routes. This lets React Router handle direct URLs and refreshes. The included Vercel configuration handles that fallback and caches fingerprinted assets. Keep serving the retirement worker at `/service-worker.js` so existing installs can stop serving the old cached app. This build needs a connection.
 
-### `yarn build`
+## Optional legacy Firebase setup
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The old account screens, Dashboard, Learn, Practice, Tutorials, signed-in About page and user guide still use the legacy sign-in flow. Without Firebase configuration these routes explain that sign-in is unavailable. With configuration, protected routes redirect guests to sign-in.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+1. Copy `.env.example` to `.env.local`. Use the public web app settings from a development Firebase project with email/password authentication and Firestore enabled. The legacy app reads and writes the `users` collection.
+2. Fill in the API key, auth domain, project ID and app ID. The storage bucket and messaging sender ID are optional. Replace old `REACT_APP_FIREBASE_*` names with the corresponding `VITE_FIREBASE_*` names.
+3. Restart Vite after edits. For a deployed build, set the same public values in the build environment before running `bun run build`.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Treat every `VITE_*` setting as public. Keep service account keys, passwords and other secrets on the server. Local environment files are ignored by Git. Commit only empty placeholders in `.env.example`.
 
+## Adding screens during the migration
+
+Register routes in `src/App.tsx`. Write new screens in TypeScript with Tailwind and the local shadcn/ui controls in `src/components/ui/`. Keep them outside the legacy style and sign-in gates. Existing JavaScript is allowed temporarily with `allowJs` and `checkJs: false`. Files containing JSX use `.jsx` or `.tsx`. The legacy layout scopes Bootstrap to its own content, and Vite adapts the browser globals used by the old camera packages.
 
 # Inspiration
 
