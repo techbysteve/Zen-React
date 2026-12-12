@@ -1,21 +1,43 @@
 import type { ReactNode } from "react";
 import { RiCheckboxCircleLine } from "react-icons/ri";
 import { movements, type Movement, type MovementId } from "./catalog";
+import { SessionDetails } from "../pages/Practice/SessionDetails";
+import type { ActivityResult } from "./guestResult";
 import { progressUnits, type Discipline } from "./levels";
 
-type SummaryProps = {
-  title: string;
-  subtitle: string;
-  details?: ReactNode;
-  results: { movement: Movement; count: number; completedAt?: Date }[];
-  children: ReactNode;
-};
+type MovementResult = { movement: Movement; count: number; completedAt?: Date };
+
+function describeResult(result: ActivityResult) {
+  if ("summary" in result) {
+    const { summary } = result;
+    return {
+      title: "Session summary",
+      subtitle: `Practice · ${summary.discipline}`,
+      results: resultsForDiscipline(summary.totals, summary.discipline),
+      details: <SessionDetails summary={summary} />,
+    };
+  }
+
+  const { completion, stepTimes } = result;
+  const results = completion.results.map(({ movementId, count }, index) => ({
+    movement: movements.find(m => m.id === movementId)!,
+    count,
+    completedAt: new Date(stepTimes[index]),
+  }));
+  const { discipline, difficulty } = results[0].movement;
+  return {
+    title: completion.kind === "guided" ? "Guided sequence complete" : "Lesson complete",
+    subtitle: `Learn · ${discipline} · ${difficulty}`,
+    results,
+  };
+}
 
 function focusTitle(title: HTMLHeadingElement | null) {
   title?.focus();
 }
 
-export function ActivitySummary({ title, subtitle, details, results, children }: SummaryProps) {
+export function ActivitySummary({ result, children }: { result: ActivityResult; children: ReactNode }) {
+  const { title, subtitle, details, results } = describeResult(result);
   return (
     <section className="mx-auto max-w-lg px-5 py-12 text-center sm:py-16">
       <RiCheckboxCircleLine aria-hidden size={56} className="mx-auto text-emerald-700" />
@@ -35,7 +57,7 @@ export function resultsForDiscipline(totals: Partial<Record<MovementId, number>>
   });
 }
 
-export function MovementResults({ results }: Pick<SummaryProps, "results">) {
+export function MovementResults({ results }: { results: MovementResult[] }) {
   return (
     <ol className="my-6 divide-y divide-ink/10 rounded-2xl bg-orange-50 px-5 text-left">
       {results.map(({ movement, count, completedAt }) => (

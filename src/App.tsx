@@ -5,8 +5,10 @@ import { ConvexReactClient, useConvexAuth, useMutation, useQuery } from "convex/
 import { api } from "../convex/_generated/api";
 import { AppShell, type Account } from "./components/AppShell";
 import { Button } from "./components/ui/button";
-import { about, dashboard, guidedSequences, individualLessonPath, learn, practice, practiceLevels, tutorials, userGuide } from "./navigation";
+import { useGuestResult } from "./movements/guestResult";
+import { about, dashboard, guestResultPath, guidedSequences, individualLessonPath, learn, practice, practiceLevels, tutorials, userGuide } from "./navigation";
 import { usePracticeSession, type SavePractice } from "./pages/Practice/session";
+import GuestResultPage from "./pages/GuestResultPage";
 import Landing from "./pages/Landing/Landing";
 
 const LegacyStyles = lazy(() => import("./legacy/LegacyStyles"));
@@ -42,6 +44,24 @@ function ActivitySession({ accountId }: { accountId?: string }) {
   return <Outlet />;
 }
 
+function AccountRoutes({ account }: { account?: Account }) {
+  const result = useGuestResult();
+  if (account) return <Navigate to={result ? guestResultPath : dashboard.path} replace />;
+  return (
+    <>
+      {result && (
+        <p className="mx-auto mt-6 max-w-md px-6 text-center">
+          Your result is waiting in this tab. Signing in won’t save it.{" "}
+          <Link className="font-bold text-rust underline underline-offset-4" to={guestResultPath} replace>
+            Back to result
+          </Link>
+        </p>
+      )}
+      <Outlet />
+    </>
+  );
+}
+
 type AppRoutesProps = {
   account?: Account;
   loading?: boolean;
@@ -61,6 +81,7 @@ function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
           <Route path={tutorials.path} element={<Tutorials />} />
           <Route path={userGuide.path} element={<UserGuide />} />
           <Route path={learn.path} element={<MovementCatalog />} />
+          <Route path={guestResultPath} element={loading ? loadingAccount : <GuestResultPage account={account} />} />
           <Route element={<ActivitySession accountId={account?.id} />}>
             <Route element={loading ? loadingAccount : <Outlet />}>
               <Route path={individualLessonPath} element={<LessonRoute accountId={account?.id} />} />
@@ -79,7 +100,7 @@ function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
             <Route path="*" element={<FourOhFour />} />
           </Route>
           <Route element={client ? <Outlet /> : <Unavailable />}>
-            <Route element={account ? <Navigate to={dashboard.path} replace /> : <Outlet />}>
+            <Route element={<AccountRoutes account={account} />}>
               <Route path="login" element={<AccountPage mode="login" />} />
               <Route path="signup" element={<AccountPage mode="signup" />} />
               <Route path="forgot-password" element={<AccountPage mode="forgot" />} />
