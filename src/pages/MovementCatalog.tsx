@@ -3,7 +3,7 @@ import { generatePath, Link } from "react-router-dom";
 import { RiCameraLine, RiCloseLine } from "react-icons/ri";
 import { Button } from "../components/ui/button";
 import { cameraPath } from "../legacy/movements";
-import { disciplines, hasIndividualLesson, type Discipline, type Movement } from "../movements/catalog";
+import { disciplines, type Discipline, type Movement } from "../movements/catalog";
 import { MovementSelector } from "../movements/MovementSelector";
 import { individualLessonPath } from "../navigation";
 import { roundMs } from "../yoga/rounds";
@@ -52,8 +52,8 @@ type MovementDetailsProps = {
 };
 
 function cameraAction(mode: Mode, movement: Movement) {
-  const { id, name, discipline, difficulty } = movement;
-  if (mode === "Learn" && hasIndividualLesson(movement)) {
+  const { id, name, discipline } = movement;
+  if (mode === "Learn") {
     return {
       path: generatePath(individualLessonPath, { movementId: id }),
       description: discipline === "Yoga"
@@ -63,9 +63,7 @@ function cameraAction(mode: Mode, movement: Movement) {
   }
   return {
     path: cameraPath(mode, movement),
-    description: mode === "Learn"
-      ? `Join the ${difficulty} sequence at ${name}.`
-      : `Practice ${name} with live feedback.`,
+    description: `Practice ${name} with live feedback.`,
   };
 }
 
@@ -100,11 +98,20 @@ function MovementDetails({ movement, mode, onClose }: MovementDetailsProps) {
       </div>
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 p-5 sm:px-8">
         <p className="text-sm text-ink/75">{description}</p>
-        <Button asChild>
-          <Link to={path} state={{ openCamera: true }}>
-            <RiCameraLine aria-hidden size={18} /> Open camera
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild>
+            <Link to={path} state={{ openCamera: true }}>
+              <RiCameraLine aria-hidden size={18} /> Open camera
+            </Link>
+          </Button>
+          {mode === "Learn" && discipline === "Pilates" && (
+            <Button asChild variant="outline">
+              <Link to={cameraPath(mode, movement)}>
+                <RiCameraLine aria-hidden size={18} /> Join {difficulty} sequence
+              </Link>
+            </Button>
+          )}
+        </div>
       </footer>
     </dialog>
   );
