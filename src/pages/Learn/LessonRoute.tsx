@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useConvexConnectionState, useMutation } from "convex/react";
 import type { FunctionArgs } from "convex/server";
-import { ConvexError } from "convex/values";
 import { Link, Navigate, useLocation, useNavigationType, useParams } from "react-router-dom";
 import { RiArrowLeftLine } from "react-icons/ri";
 import { api } from "../../../convex/_generated/api";
@@ -11,6 +10,7 @@ import { Button } from "../../components/ui/button";
 import { ActivitySummary } from "../../movements/ActivitySummary";
 import { movements, sequenceMovements, type Movement } from "../../movements/catalog";
 import { sequenceTargets } from "../../movements/levels";
+import { saveProgress, type SaveStatus } from "../../movements/saveProgress";
 import { learn, learnHistoryPath, type GuidedSequence } from "../../navigation";
 
 type LessonProps = { accountId?: Id<"users">; sequence?: GuidedSequence };
@@ -123,20 +123,11 @@ function SaveCompletion({ owner, completed, guided }: Required<ResultsProps>) {
       results: completed.map(({ movement, count }) => ({ movementId: movement.id, count })),
     },
   }));
-  const [status, setStatus] = useState<"saving" | "saved" | "failed" | { rejection: string }>("saving");
+  const [status, setStatus] = useState<SaveStatus>("saving");
 
   useEffect(() => {
     if (status !== "saving") return;
-    if (!navigator.onLine) {
-      setStatus("failed");
-      return;
-    }
-    void save(submission).then(
-      () => setStatus("saved"),
-      (error) => setStatus(error instanceof ConvexError && typeof error.data === "string"
-        ? { rejection: error.data }
-        : "failed"),
-    );
+    void saveProgress(() => save(submission)).then(setStatus);
   }, [save, submission, status]);
 
   if (status === "saving") {
