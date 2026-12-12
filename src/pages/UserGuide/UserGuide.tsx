@@ -29,17 +29,20 @@ export default function UserGuide() {
         <h2 className="text-2xl font-extrabold">Get live feedback</h2>
         <p>
           Use a phone, tablet, or computer with a camera, an internet connection,
-          and a browser with JavaScript enabled.
+          and a browser with JavaScript enabled. You can start without an account.
         </p>
         <ol className="list-decimal space-y-3 pl-5 marker:font-bold marker:text-rust">
-          <li>Sign in or choose <strong>Sign up</strong> to create an account with your email and password.</li>
           <li>
             Choose <strong>Learn</strong> for instructions or <strong>Practice</strong> to work on
             familiar movements. Select Yoga or Pilates, choose a difficulty, then select Go.
           </li>
           <li>Allow camera access when prompted. Step back until your whole body is in view.</li>
-          <li>Open the <strong>Dashboard</strong> to see your Practice totals for each pose or exercise.</li>
         </ol>
+        <p>
+          To open your private Dashboard, sign in with Google or create an account
+          with your email and password. Open the verification link in the same browser.
+          Use <strong>Forgot password?</strong> on the sign-in screen to request a reset link.
+        </p>
       </section>
 
       <section className="mt-8 space-y-4 border-t border-ink/15 pt-8">

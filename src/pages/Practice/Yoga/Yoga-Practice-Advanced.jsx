@@ -1,12 +1,10 @@
-import * as poseDetection from "@tensorflow-models/pose-detection";
-import * as tf from "@tensorflow/tfjs";
+import { useYogaCamera } from "../../../legacy/useYogaCamera";
 import React, { useRef, useEffect } from "react";
 import useState from "react-usestateref";
 import Webcam from "react-webcam";
 import { POINTS, keypointConnections } from "../../../utils/data";
 import { drawPoint, drawSegment } from "../../../utils/helper";
 import DropDown from "../../../components/DropDown/DropDown";
-import { usePracticeCounter } from "../../../legacy/usePracticeCounter";
 import { landmarks_to_embedding } from "../../../tflib/FeatureVectorExtractor";
 import { YogaImages } from "../../../yogaposedata/YogaImages";
 import { YogaInstructions } from "../../../yogaposedata/YogaInstructions";
@@ -15,7 +13,6 @@ import { MinimalFooter } from "../../../containers";
 import RotateDevice from "../../../components/RotateDevice/RotateDevice";
 import "./Yoga-Practice-Advanced.css";
 
-let skeletonColor = "rgb(160, 32, 240)";
 let poseList = [
   { name: "bound_ankle" },
   { name: "bridge" },
@@ -23,9 +20,9 @@ let poseList = [
   { name: "gate" },
   { name: "half_moon" },
 ];
-let flag = false;
-let interval;
 function Yoga() {
+  const holding = useRef(false);
+  const skeletonColor = useRef("rgb(160, 32, 240)");
   const webcamRef = useRef(null);
   const canvasRef = useRef(null);
 
@@ -35,17 +32,11 @@ function Yoga() {
   const [poseTime, setPoseTime] = useState(0);
   const [round, setRound] = useState(0);
   const [feedback, setFeedback] = useState("Your Pose Feedback");
-  const [loading, setLoading] = useState(true);
   const [toggleImage, setToggleImage] = useState(true);
 
-  const updateCounter = usePracticeCounter();
   function incrementRound() {
     setRound((prevRound) => prevRound + 1);
-    updateCounter(currentPoseRef.current);
   }
-  useEffect(() => {
-    runMovenet();
-  }, []);
 
   useEffect(() => {
     setCurrentTime(0);
@@ -55,7 +46,7 @@ function Yoga() {
 
   useEffect(() => {
     const timeDiff = (currentTime - startingTime) / 1000;
-    if (flag) {
+    if (holding.current) {
       setPoseTime(timeDiff);
     }
     if (
@@ -75,23 +66,6 @@ function Yoga() {
     no_pose: 5,
   };
 
-  const runMovenet = async () => {
-    const detectorConfig = {
-      modelType: poseDetection.movenet.modelType.SINGLEPOSE_THUNDER,
-    };
-    const detector = await poseDetection.createDetector(
-      poseDetection.SupportedModels.MoveNet,
-      detectorConfig
-    );
-    const poseClassifier = await tf.loadLayersModel(
-      "https://raw.githubusercontent.com/Maverick-2000/Zen-Movenet/master/Advanced/model/model.json"
-    );
-    setLoading(false);
-    interval = setInterval(() => {
-      detectPose(detector, poseClassifier);
-    }, 100);
-  };
-
   const detectPose = async (detector, poseClassifier) => {
     if (
       typeof webcamRef.current !== "undefined" &&
@@ -101,6 +75,7 @@ function Yoga() {
       let notDetected = 0;
       const video = webcamRef.current.video;
       const pose = await detector.estimatePoses(video);
+      if (!canvasRef.current) return;
       const ctx = canvasRef.current.getContext("2d");
       ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
       try {
@@ -116,7 +91,7 @@ function Yoga() {
                   ctx,
                   [keypoint.x, keypoint.y],
                   [keypoints[POINTS[conName]].x, keypoints[POINTS[conName]].y],
-                  skeletonColor
+                  skeletonColor.current
                 );
               });
             } catch (err) {}
@@ -126,7 +101,7 @@ function Yoga() {
           return [keypoint.x, keypoint.y];
         });
         if (notDetected > 4) {
-          skeletonColor = "rgb(160, 32, 240)";
+          skeletonColor.current = "rgb(160, 32, 240)";
           return;
         }
         const processedInput = landmarks_to_embedding(input);
@@ -143,16 +118,16 @@ function Yoga() {
             setFeedback("Little more to Perfection");
           }
           if (data[0][classNo] > 0.97) {
-            if (!flag) {
+            if (!holding.current) {
               setStartingTime(new Date(Date()).getTime());
-              flag = true;
+              holding.current = true;
               setFeedback("PERFECT");
             }
             setCurrentTime(new Date(Date()).getTime());
-            skeletonColor = "rgb(0,255,0)";
+            skeletonColor.current = "rgb(0,255,0)";
           } else {
-            flag = false;
-            skeletonColor = "rgb(160, 32, 240)";
+            holding.current = false;
+            skeletonColor.current = "rgb(160, 32, 240)";
           }
         });
       } catch (err) {
@@ -160,6 +135,7 @@ function Yoga() {
       }
     }
   };
+  const loading = useYogaCamera("Advanced", detectPose);
   if (window.innerWidth < 640) {
     return <RotateDevice />;
   } else {

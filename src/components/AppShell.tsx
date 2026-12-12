@@ -5,8 +5,9 @@ import { about, dashboard, learn, practice, tutorials, userGuide } from "../navi
 import logo from "../assets/logo.png";
 import { Button } from "./ui/button";
 
-type Account = {
-  email: string | null;
+export type Account = {
+  id: string;
+  label: string;
   signOut: () => Promise<void>;
 };
 
@@ -65,8 +66,8 @@ function Navigation({ account }: { account?: Account }) {
         <div className="mt-2 flex flex-wrap items-center gap-2 lg:mt-0 lg:ml-auto">
           {account ? (
             <>
-              <span className="max-w-44 truncate text-sm" title={account.email ?? undefined}>
-                {account.email}
+              <span className="max-w-44 truncate text-sm" title={account.label}>
+                {account.label}
               </span>
               <Button variant="accent" onClick={() => account.signOut().catch(() => setError(true))}>
                 Sign out

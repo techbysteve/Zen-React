@@ -2,6 +2,7 @@
   "$schema": "https://t3.codes/schema/t3.json",
   "scripts": [
     { "name": "Dev", "command": "bun run dev", "icon": "play" },
+    { "name": "Convex Dev", "command": "CONVEX_AGENT_MODE=anonymous bunx convex dev", "icon": "play" },
     { "name": "Build", "command": "bun run build", "icon": "build" },
     { "name": "Preview", "command": "bun run preview", "icon": "play" },
     { "name": "Typecheck", "command": "bun run typecheck", "icon": "lint" }

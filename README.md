@@ -62,19 +62,32 @@ Bun and Vite replace Yarn and Create React App. Use `bun add` to change dependen
 
 Deploy `dist/` at the site root. Serve existing files first (including `/manifest.json`, icons, and hashed assets), then fall back to `/index.html` for application routes. This lets React Router handle direct URLs and refreshes. The included Vercel configuration handles that fallback and caches fingerprinted assets. Keep serving the retirement worker at `/service-worker.js` so existing installs can stop serving the old cached app. This build needs a connection.
 
-## Optional legacy Firebase setup
+## Local accounts with Convex Auth
 
-The old account screens, Dashboard, Learn, and Practice still use the legacy sign-in flow. Without Firebase configuration these routes explain that sign-in is unavailable. With configuration, protected routes redirect guests to sign-in.
+Guests can use Tutorials, Learn, and Practice without an environment file. Without `VITE_CONVEX_URL`, the account routes explain that sign-in is unavailable. The Dashboard requires a session. Practice counters are local to the current screen while saved progress is being migrated. Zen starts with an empty Convex database and never imports or updates Firebase accounts or data.
 
-1. Copy `.env.example` to `.env.local`. Use the public web app settings from a development Firebase project with email/password authentication and Firestore enabled. The legacy app reads and writes the `users` collection.
-2. Fill in the API key, auth domain, project ID and app ID. The storage bucket and messaging sender ID are optional. Replace old `REACT_APP_FIREBASE_*` names with the corresponding `VITE_FIREBASE_*` names.
-3. Restart Vite after edits. For a deployed build, set the same public values in the build environment before running `bun run build`.
+1. Run `bunx convex init` from the project root. Choose a new development project or an empty local deployment. The CLI writes the deployment selection and public `VITE_CONVEX_URL` to the ignored `.env.local`. Keep the same deployment selected for the steps below.
+2. Configure [Google OAuth](https://docs.convex.dev/auth/convex-auth/methods/oauth) in Google Cloud. Set up the consent screen and any test users, then create a **Web application** client. Register the exact redirect URI `<CONVEX_SITE_URL>/oauth/google/callback`. Get the HTTP actions origin with `bunx convex env get CONVEX_SITE_URL`. For example, a cloud development deployment uses `https://your-deployment.convex.site/oauth/google/callback`. A local backend typically uses `http://127.0.0.1:3211/oauth/google/callback`. The frontend origin is a separate setting.
+3. For [email registration and password recovery](https://docs.convex.dev/auth/convex-auth/methods/email-password), create a Resend API key with sending access. Use a sender on a verified domain. For development, `onboarding@resend.dev` can send only to the address of your Resend account.
+4. Set the following variables **on the Convex deployment** before the first push. Enter each credential at the CLI prompt. Replace the sample sender and use the exact Vite origin, including port, without a trailing slash.
 
-Treat every `VITE_*` setting as public. Keep service account keys, passwords and other secrets on the server. Local environment files are ignored by Git. Commit only empty placeholders in `.env.example`.
+```sh
+bunx convex env set AUTH_GOOGLE_CLIENT_ID
+bunx convex env set AUTH_GOOGLE_CLIENT_SECRET
+bunx convex env set RESEND_API_KEY
+bunx convex env set SENDER_EMAIL zen@example.com
+bunx convex env set SITE_URL http://localhost:5173
+```
+
+5. Run `bunx convex dev` and leave it running. Start `bun run dev` in another terminal. If Vite uses another port, update `SITE_URL`. Commit updated files in `convex/_generated/` when changing the API.
+
+Google returns through the Convex callback to the originating Zen page. Email links open `/validate-email` or `/reset-password` on `SITE_URL`. Open the latest link in the browser that started the request. Reset links expire in ten minutes. If delivery fails, check Resend's delivery log and the sender domain, then request a fresh link.
+
+For each hosted environment, repeat the provider setup with that deployment's callback and frontend origin. Build with its public `VITE_CONVEX_URL` and keep the SPA fallback for direct links. All `VITE_*` values are public. Never put credentials in Vite variables or commit local environment files. [Convex Auth](https://docs.convex.dev/auth/convex-auth/getting-started) signs sessions with deployment-managed keys.
 
 ## Adding screens during the migration
 
-Register routes in `src/App.tsx`. Write new screens in TypeScript with Tailwind and the local shadcn/ui controls in `src/components/ui/`. Keep them outside the legacy style and sign-in gates. Existing JavaScript is allowed temporarily with `allowJs` and `checkJs: false`. Files containing JSX use `.jsx` or `.tsx`. The legacy layout scopes Bootstrap to its own content, and Vite adapts the browser globals used by the old camera packages.
+Register routes in `src/App.tsx`. Write new screens in TypeScript with Tailwind and the local shadcn/ui controls in `src/components/ui/`. Keep new screens outside the legacy style wrapper. Guard private routes with the current Convex account. Existing JavaScript is allowed temporarily with `allowJs` and `checkJs: false`. Files containing JSX use `.jsx` or `.tsx`. The legacy layout scopes Bootstrap to its own content, and Vite adapts the browser globals used by the old camera packages.
 
 # Inspiration
 

@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@convex-dev/auth": "^2.1.0",
+    "@convex-dev/resend": "^0.2.10",
     "@fontsource-variable/manrope": "^5.2.0",
     "@mediapipe/drawing_utils": "^0.3.0",
     "@mediapipe/pose": "^0.5.1635988162",
@@ -18,13 +20,11 @@
     "@tensorflow-models/pose-detection": "2.0.0",
     "@tensorflow/tfjs": "3.16.0",
     "bootstrap": "^5.3.0",
-    "chart.js": "^3.7.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "firebase": "^9.6.11",
+    "convex": "^1.51.2",
     "react": "^19.2.0",
     "react-bootstrap": "^2.10.0",
-    "react-chartjs-2": "^4.1.0",
     "react-confetti": "^6.0.1",
     "react-dom": "^19.2.0",
     "react-icons": "^5.5.0",
