@@ -1,10 +1,9 @@
 import type { Keypoint } from "@tensorflow-models/pose-detection";
 import { tidy, type LayersModel } from "@tensorflow/tfjs";
-import type { Movement } from "../movements/catalog";
+import type { YogaPose } from "../movements/catalog";
 import { landmarks_to_embedding } from "../tflib/FeatureVectorExtractor";
 import { createMoveNet, loadYogaClassifier } from "./models";
 
-type YogaPose = Extract<Movement, { discipline: "Yoga" }>;
 export type YogaFeedback = "holding" | "almost" | "adjust";
 
 function classify(points: Keypoint[], classifier: LayersModel, classIndex: number): YogaFeedback | null {

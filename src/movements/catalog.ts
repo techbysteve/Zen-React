@@ -51,13 +51,12 @@ function pilatesExercise<Id extends string>(
 }
 
 // Keep IDs independent of the labels, asset keys and order of each sequence.
-export const chairPose = yogaPose("yoga-chair", "Chair Pose", "chair", "Beginner", 0);
 export const rightCurl = pilatesExercise("pilates-right-curl", "Right Curl", "Beginner", {
   landmarks: [12, 14, 16], startAbove: 160, targetBelow: 30,
 });
 
 export const movements = [
-  chairPose,
+  yogaPose("yoga-chair", "Chair Pose", "chair", "Beginner", 0),
   yogaPose("yoga-cobra", "Cobra Pose", "cobra", "Beginner", 1),
   yogaPose("yoga-goddess", "Goddess Pose", "goddess_pose", "Beginner", 2),
   yogaPose("yoga-tree", "Tree Pose", "tree", "Beginner", 4),
@@ -103,3 +102,8 @@ export const movements = [
 
 export type Movement = (typeof movements)[number];
 export type MovementId = Movement["id"];
+export type YogaPose = Extract<Movement, { discipline: "Yoga" }>;
+
+export function hasIndividualLesson(movement: Movement) {
+  return movement.discipline === "Yoga" || movement.id === rightCurl.id;
+}
