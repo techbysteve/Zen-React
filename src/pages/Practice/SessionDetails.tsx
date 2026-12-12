@@ -1,4 +1,7 @@
-export function SessionDetails({ startedAt, durationMs }: { startedAt: number; durationMs: number }) {
+import type { SessionSummary } from "./session";
+
+export function SessionDetails({ summary }: { summary: SessionSummary }) {
+  const { startedAt, durationMs } = summary;
   const date = new Date(startedAt);
   const seconds = Math.floor(durationMs / 1000);
   return (

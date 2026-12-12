@@ -1,9 +1,10 @@
+import { Component } from "react";
 import { usePaginatedQuery, useQuery } from "convex/react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { RiArrowRightLine, RiBookOpenLine, RiArrowDownSLine, RiTimerLine } from "react-icons/ri";
 import { api } from "../../../convex/_generated/api";
 import { Button } from "../../components/ui/button";
-import { MovementResults, movementResults } from "../../movements/ActivitySummary";
+import { MovementResults, resultsForDiscipline } from "../../movements/ActivitySummary";
 import { disciplines } from "../../movements/levels";
 import { SessionDetails } from "../Practice/SessionDetails";
 import { learn, practice } from "../../navigation";
@@ -17,9 +18,27 @@ export default function Dashboard() {
   return (
     <section className="mx-auto max-w-5xl px-5 py-12 sm:py-16">
       <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Your Dashboard</h1>
-      <PracticeHistory />
+      <PracticeHistoryBoundary />
     </section>
   );
+}
+
+class PracticeHistoryBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return <PracticeHistory />;
+    return (
+      <div className="mt-6">
+        <p role="alert">We couldn’t load your Practice history.</p>
+        <Button className="mt-4" onClick={() => this.setState({ failed: false })}>Try again</Button>
+      </div>
+    );
+  }
 }
 
 const pageSize = 10;
@@ -28,7 +47,8 @@ function PracticeHistory() {
   const totals = useQuery(api.practice.totals);
   const { results, status, loadMore } = usePaginatedQuery(api.practice.history, {}, { initialNumItems: pageSize });
 
-  if (status === "LoadingFirstPage" || !totals) {
+  if (totals === null) return <Navigate to="/login" replace />;
+  if (status === "LoadingFirstPage" || totals === undefined) {
     return <p role="status" className="mt-6">Loading Practice history…</p>;
   }
   if (!results.length) return <EmptyDashboard />;
@@ -39,17 +59,17 @@ function PracticeHistory() {
         <h2 className="text-2xl font-extrabold">Practice history</h2>
         <p className="mt-2 text-ink/75">Select a session to see your results.</p>
         <ol className="mt-5 divide-y divide-ink/15 border-y border-ink/15">
-          {results.map(({ sessionId, discipline, startedAt, durationMs, totals }) => (
-            <li key={sessionId}>
+          {results.map((summary) => (
+            <li key={summary.sessionId}>
               <details className="group">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4">
                   <span>
-                    <span className="text-lg font-extrabold text-rust">{discipline}</span>
-                    <SessionDetails startedAt={startedAt} durationMs={durationMs} />
+                    <span className="text-lg font-extrabold text-rust">{summary.discipline}</span>
+                    <SessionDetails summary={summary} />
                   </span>
                   <RiArrowDownSLine aria-hidden size={24} className="shrink-0 group-open:rotate-180" />
                 </summary>
-                <MovementResults results={movementResults(totals, discipline)} />
+                <MovementResults results={resultsForDiscipline(summary.totals, summary.discipline)} />
               </details>
             </li>
           ))}
@@ -64,7 +84,7 @@ function PracticeHistory() {
         <h2 className="text-2xl font-extrabold">Practice totals</h2>
         <p className="mt-2 text-ink/75">Across all saved sessions</p>
         {disciplines.map((discipline) => {
-          const counts = movementResults(totals, discipline);
+          const counts = resultsForDiscipline(totals, discipline);
           return counts.length > 0 && (
             <section key={discipline} className="mt-6">
               <h3 className="text-lg font-extrabold text-rust">{discipline}</h3>

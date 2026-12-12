@@ -28,7 +28,7 @@ export function ActivitySummary({ title, subtitle, details, results, children }:
   );
 }
 
-export function movementResults(totals: Partial<Record<MovementId, number>>, discipline: Discipline) {
+export function resultsForDiscipline(totals: Partial<Record<MovementId, number>>, discipline: Discipline) {
   return movements.flatMap((movement) => {
     const count = totals[movement.id];
     return movement.discipline === discipline && count !== undefined ? [{ movement, count }] : [];

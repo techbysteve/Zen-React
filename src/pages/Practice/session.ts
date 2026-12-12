@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { ConvexError } from "convex/values";
 import type { FunctionArgs } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { Movement, MovementId } from "../../movements/catalog";
 
-type SessionSummary = FunctionArgs<typeof api.practice.save>;
+export type SessionSummary = FunctionArgs<typeof api.practice.save>["summary"];
 export type SavePractice = (summary: SessionSummary) => Promise<null>;
-type SaveStatus = "saving" | "saved" | "failed";
+export type SaveStatus = "saving" | "saved" | "failed" | { rejection: string };
 
 type PracticeSession = {
   sessionId: string;
@@ -69,8 +70,10 @@ export function usePracticeSession(accountId?: string, savePractice?: SavePracti
     try {
       await savePractice(summary);
       setStatus("saved");
-    } catch {
-      setStatus("failed");
+    } catch (error) {
+      setStatus(error instanceof ConvexError && typeof error.data === "string"
+        ? { rejection: error.data }
+        : "failed");
     }
   }
 

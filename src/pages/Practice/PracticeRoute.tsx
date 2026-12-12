@@ -1,14 +1,15 @@
 import { useState, useSyncExternalStore } from "react";
+import { useConvexConnectionState } from "convex/react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { LiveMovement } from "../../camera/LiveMovement";
 import { Button } from "../../components/ui/button";
-import { ActivitySummary, movementResults } from "../../movements/ActivitySummary";
+import { ActivitySummary, resultsForDiscipline } from "../../movements/ActivitySummary";
 import { movements, sequenceMovements, type Movement } from "../../movements/catalog";
 import { difficulties, type Difficulty, type Discipline } from "../../movements/levels";
 import { dashboard, practice } from "../../navigation";
 import MovementCatalog from "../MovementCatalog";
 import { SessionDetails } from "./SessionDetails";
-import type { usePracticeSession } from "./session";
+import type { SaveStatus, usePracticeSession } from "./session";
 
 function subscribeToConnection(update: () => void) {
   window.addEventListener("online", update);
@@ -52,23 +53,10 @@ export default function PracticeRoute({ level, session, start, select, earn, fin
       <ActivitySummary
         title="Session summary"
         subtitle={`Practice · ${discipline}`}
-        results={movementResults(totals, discipline)}
-        details={<SessionDetails startedAt={summary.startedAt} durationMs={summary.durationMs} />}
+        results={resultsForDiscipline(totals, discipline)}
+        details={<SessionDetails summary={summary} />}
       >
-        {saveStatus === "saving" && <p role="status">Saving your session…</p>}
-        {saveStatus === "saved" && <p role="status">Session saved to your Dashboard.</p>}
-        {saveStatus === "failed" && (
-          <p role="alert" className="text-rust">
-            {online ? "We couldn’t confirm the save. Please try again." : "You’re offline. Reconnect to save your session."}
-          </p>
-        )}
-        <div className="mt-4 flex flex-wrap justify-center gap-3">
-          {saveStatus === "failed" && <Button disabled={!online} onClick={retry}>Retry save</Button>}
-          {saveStatus === "saved" && <Button asChild><Link to={dashboard.path}>View Dashboard</Link></Button>}
-          <Button variant={saveStatus ? "outline" : "default"} disabled={saveStatus === "saving"} onClick={newSession}>
-            {saveStatus === "failed" ? "Discard and start over" : "New session"}
-          </Button>
-        </div>
+        <SessionActions status={saveStatus} online={online} retry={retry} newSession={newSession} />
       </ActivitySummary>
     );
   }
@@ -106,5 +94,48 @@ export default function PracticeRoute({ level, session, start, select, earn, fin
         </label>
       }
     />
+  );
+}
+
+type SessionActionsProps = {
+  status?: SaveStatus;
+  online: boolean;
+  retry: () => void;
+  newSession: () => void;
+};
+
+function SessionActions({ status, online, retry, newSession }: SessionActionsProps) {
+  if (!status) return <Button onClick={newSession}>New session</Button>;
+  if (status === "saving") return <SavingSession />;
+
+  const saved = status === "saved";
+  return (
+    <>
+      {saved ? <p role="status">Session saved to your Dashboard.</p> : (
+        <p role="alert" className="text-rust">
+          {status === "failed"
+            ? online ? "We couldn’t confirm the save. Please try again." : "You’re offline. Reconnect to save your session."
+            : `Session not saved. ${status.rejection}`}
+        </p>
+      )}
+      <div className="mt-4 flex flex-wrap justify-center gap-3">
+        {status === "failed" && <Button disabled={!online} onClick={retry}>Retry save</Button>}
+        {saved && <Button asChild><Link to={dashboard.path}>View Dashboard</Link></Button>}
+        <Button variant="outline" onClick={newSession}>
+          {saved ? "New session" : "Discard and start over"}
+        </Button>
+      </div>
+    </>
+  );
+}
+
+function SavingSession() {
+  const { isWebSocketConnected } = useConvexConnectionState();
+  return (
+    <p role="status">
+      {isWebSocketConnected
+        ? "Saving your session…"
+        : "Waiting for a connection. Keep this page open while Zen reconnects to save your session."}
+    </p>
   );
 }

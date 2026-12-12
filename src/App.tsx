@@ -50,6 +50,7 @@ type AppRoutesProps = {
 
 function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
   const practiceSession = usePracticeSession(account?.id, savePractice);
+  const loadingAccount = <p role="status" className="p-6">Loading account…</p>;
   return (
     <Suspense fallback={<p role="status" className="p-6">Loading Zen…</p>}>
       <Routes>
@@ -65,10 +66,12 @@ function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
             {guidedSequences.map((sequence) => (
               <Route key={sequence.path} path={sequence.path} element={<LessonRoute sequence={sequence} />} />
             ))}
-            <Route path={practice.path} element={<PracticeRoute {...practiceSession} />} />
-            {practiceLevels.map((level) => (
-              <Route key={level.path} path={level.path} element={<PracticeRoute {...practiceSession} level={level} />} />
-            ))}
+            <Route element={loading && !practiceSession.session ? loadingAccount : <Outlet />}>
+              <Route path={practice.path} element={<PracticeRoute {...practiceSession} />} />
+              {practiceLevels.map((level) => (
+                <Route key={level.path} path={level.path} element={<PracticeRoute {...practiceSession} level={level} />} />
+              ))}
+            </Route>
           </Route>
           <Route element={<LegacyStyles />}>
             <Route path="*" element={<FourOhFour />} />
@@ -82,7 +85,7 @@ function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
               <Route path="reset-password" element={<AccountPage mode="reset" />} />
             </Route>
             <Route path={dashboard.path} element={
-              loading ? <p role="status" className="p-6">Loading account…</p>
+              loading ? loadingAccount
                 : account ? <Dashboard key={account.id} />
                 : <Navigate to="/login" replace />
             } />
@@ -100,7 +103,7 @@ function ConnectedApp() {
   const user = useQuery(api.users.current, isAuthenticated ? {} : "skip");
   return (
     <AppRoutes
-      savePractice={savePractice}
+      savePractice={user ? (summary) => savePractice({ expectedUserId: user.id, summary }) : undefined}
       loading={isLoading || (isAuthenticated && user === undefined)}
       account={isAuthenticated && user ? { ...user, signOut } : undefined}
     />
