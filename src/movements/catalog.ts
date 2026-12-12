@@ -30,7 +30,7 @@ function yogaPose<Id extends string>(
   } as const;
 }
 
-type JointAngle = {
+export type JointAngle = {
   landmarks: readonly [number, number, number];
   startAbove: number;
   targetBelow: number;

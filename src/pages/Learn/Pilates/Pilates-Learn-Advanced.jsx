@@ -1,5 +1,5 @@
 import { pilatesLevel, useInitialMovementIndex } from "../../../legacy/movements";
-import { drawPilatesOverlay, usePilatesCamera } from "../../../legacy/pilatesCamera";
+import { drawPilatesOverlay, pilatesPosition, usePilatesCamera } from "../../../legacy/pilatesCamera";
 import React, { useRef } from "react";
 import Webcam from "react-webcam";
 import useState from "react-usestateref";
@@ -9,17 +9,6 @@ import { PilatesImages } from "../../../pilatesposedata/PilatesImages";
 import { PilatesInstructions } from "../../../pilatesposedata/PilatesInstructions";
 import RotateDevice from "../../../components/RotateDevice/RotateDevice";
 import "./Pilates-Learn-Advanced.css";
-const radians_to_degrees = (rad) => (rad * 180.0) / Math.PI;
-function find_angle(p1, p2, p3) {
-  //angle between 3 points
-  let angle_radians =
-    Math.atan2(p3.y - p2.y, p3.x - p2.x) - Math.atan2(p1.y - p2.y, p1.x - p2.x);
-  let angle_degrees = radians_to_degrees(angle_radians);
-  if (angle_degrees > 180.0) {
-    angle_degrees = 360 - angle_degrees;
-  }
-  return angle_degrees;
-}
 
 const exercise_pack = pilatesLevel("Advanced");
 
@@ -29,12 +18,7 @@ function Pilates() {
   var current_exercise = exercise_pack[current_exercise_index];
   const webcamRef = useRef(null);
   const canvasRef = useRef(null);
-  var poseResults;
-
-  var stage;
-  var angle_deg;
-
-  stage = null;
+  let stage = null;
   const [counter, setCounter, counterRef] = useState(0);
 
   const [sparkles, setSparkles] = useState(false);
@@ -102,17 +86,10 @@ function Pilates() {
       canvasCtx.restore();
 
       if (!current_exercise) return;
-      poseResults = results.poseWorldLandmarks;
-      const { landmarks, startAbove, targetBelow } = current_exercise.angle;
-      const [a, b, c] = landmarks;
-      angle_deg = find_angle(poseResults[a], poseResults[b], poseResults[c]);
-
-      if (angle_deg > startAbove) {
-        stage = "down";
-      }
-      if (angle_deg < targetBelow && stage === "down") {
-        stage = "up";
-
+      const position = pilatesPosition(results.poseWorldLandmarks, current_exercise.angle);
+      if (position === "start") stage = "start";
+      if (position === "target" && stage === "start") {
+        stage = "target";
         incrementCounter();
       }
       if (counterRef.current === 12) {
