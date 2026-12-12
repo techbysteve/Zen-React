@@ -1,7 +1,5 @@
-import { PilatesImages } from "../pilatesposedata/PilatesImages";
-import { PilatesInstructions } from "../pilatesposedata/PilatesInstructions";
-import { YogaImages } from "../yogaposedata/YogaImages";
-import { YogaInstructions } from "../yogaposedata/YogaInstructions";
+import type { PilatesImages } from "../pilatesposedata/PilatesImages";
+import type { YogaImages } from "../yogaposedata/YogaImages";
 import type { Difficulty, Discipline } from "./levels";
 
 type PoseKey = Exclude<keyof typeof YogaImages, "no_pose">;
@@ -17,8 +15,6 @@ function yogaPose<Id extends string>(
   return {
     id, name, key, difficulty, classIndex,
     discipline: "Yoga",
-    image: YogaImages[key],
-    instructions: YogaInstructions[key][0],
   } as const;
 }
 
@@ -48,8 +44,6 @@ function pilatesExercise<Id extends string>(
   return {
     id, name, difficulty, angle,
     discipline: "Pilates",
-    image: PilatesImages[name],
-    instructions: PilatesInstructions[name][0],
   } as const;
 }
 

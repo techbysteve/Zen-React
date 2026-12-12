@@ -1,13 +1,15 @@
 import { useState, useSyncExternalStore } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useConvexConnectionState } from "convex/react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { LiveMovement } from "../../camera/LiveMovement";
 import { Button } from "../../components/ui/button";
-import { ActivitySummary } from "../../movements/ActivitySummary";
+import { ActivitySummary, resultsForDiscipline } from "../../movements/ActivitySummary";
 import { movements, sequenceMovements, type Movement } from "../../movements/catalog";
 import { difficulties, type Difficulty, type Discipline } from "../../movements/levels";
-import { practice } from "../../navigation";
+import { dashboard, practice } from "../../navigation";
 import MovementCatalog from "../MovementCatalog";
-import type { PracticeSession, usePracticeSession } from "./session";
+import { SessionDetails } from "./SessionDetails";
+import type { SaveStatus, usePracticeSession } from "./session";
 
 function subscribeToConnection(update: () => void) {
   window.addEventListener("online", update);
@@ -22,7 +24,7 @@ type PracticeProps = ReturnType<typeof usePracticeSession> & {
   level?: { difficulty: Difficulty; discipline: Discipline };
 };
 
-export default function PracticeRoute({ level, session, start, select, earn, finish, reset }: PracticeProps) {
+export default function PracticeRoute({ level, session, start, select, earn, finish, retry, reset }: PracticeProps) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const online = useSyncExternalStore(subscribeToConnection, () => navigator.onLine);
@@ -40,21 +42,22 @@ export default function PracticeRoute({ level, session, start, select, earn, fin
     return <MovementCatalog key={initialMovement?.id} initialMovement={initialMovement} practice={{ online, onStart }} />;
   }
 
-  const { movement, startedAt, finishedAt, totals } = session;
+  const { movement, summary, saveStatus, totals } = session;
   const { discipline } = movement;
-  if (finishedAt !== undefined) {
+  if (summary) {
     function newSession() {
       reset();
       navigate(practice.path, { replace: true });
     }
     return (
-      <SessionSummary
-        discipline={discipline}
-        date={new Date(startedAt)}
-        durationMs={finishedAt - startedAt}
-        totals={totals}
-        onNewSession={newSession}
-      />
+      <ActivitySummary
+        title="Session summary"
+        subtitle={`Practice · ${discipline}`}
+        results={resultsForDiscipline(totals, discipline)}
+        details={<SessionDetails summary={summary} />}
+      >
+        <SessionActions status={saveStatus} online={online} retry={retry} newSession={newSession} />
+      </ActivitySummary>
     );
   }
 
@@ -94,33 +97,45 @@ export default function PracticeRoute({ level, session, start, select, earn, fin
   );
 }
 
-type SessionSummaryProps = {
-  discipline: Discipline;
-  date: Date;
-  durationMs: number;
-  totals: PracticeSession["totals"];
-  onNewSession: () => void;
+type SessionActionsProps = {
+  status?: SaveStatus;
+  online: boolean;
+  retry: () => void;
+  newSession: () => void;
 };
 
-function SessionSummary({ discipline, date, durationMs, totals, onNewSession }: SessionSummaryProps) {
-  const seconds = Math.max(0, Math.floor(durationMs / 1000));
-  const results = movements.flatMap((movement) => {
-    const count = totals[movement.id];
-    return count === undefined ? [] : [{ movement, count }];
-  });
+function SessionActions({ status, online, retry, newSession }: SessionActionsProps) {
+  if (!status) return <Button onClick={newSession}>New session</Button>;
+  if (status === "saving") return <SavingSession />;
+
+  const saved = status === "saved";
   return (
-    <ActivitySummary
-      title="Session summary"
-      subtitle={`Practice · ${discipline}`}
-      results={results}
-      details={
-        <>
-          <time className="mt-4 block" dateTime={date.toISOString()}>{date.toLocaleString()}</time>
-          <p className="tabular-nums">Duration: {Math.floor(seconds / 60)} min {seconds % 60} s</p>
-        </>
-      }
-    >
-      <Button onClick={onNewSession}>New session</Button>
-    </ActivitySummary>
+    <>
+      {saved ? <p role="status">Session saved to your Dashboard.</p> : (
+        <p role="alert" className="text-rust">
+          {status === "failed"
+            ? online ? "We couldn’t confirm the save. Please try again." : "You’re offline. Reconnect to save your session."
+            : `Session not saved. ${status.rejection}`}
+        </p>
+      )}
+      <div className="mt-4 flex flex-wrap justify-center gap-3">
+        {status === "failed" && <Button disabled={!online} onClick={retry}>Retry save</Button>}
+        {saved && <Button asChild><Link to={dashboard.path}>View Dashboard</Link></Button>}
+        <Button variant="outline" onClick={newSession}>
+          {saved ? "New session" : "Discard and start over"}
+        </Button>
+      </div>
+    </>
+  );
+}
+
+function SavingSession() {
+  const { isWebSocketConnected } = useConvexConnectionState();
+  return (
+    <p role="status">
+      {isWebSocketConnected
+        ? "Saving your session…"
+        : "Waiting for a connection. Keep this page open while Zen reconnects to save your session."}
+    </p>
   );
 }

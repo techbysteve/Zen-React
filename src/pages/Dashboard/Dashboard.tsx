@@ -1,7 +1,15 @@
-import { Link } from "react-router-dom";
+import { Component, useEffect, useState } from "react";
+import { usePaginatedQuery, useQuery } from "convex/react";
+import { Link, Navigate } from "react-router-dom";
+import { LuArrowUpRight, LuCalendarDays, LuChevronDown } from "react-icons/lu";
 import { RiArrowRightLine, RiBookOpenLine, RiTimerLine } from "react-icons/ri";
+import { api } from "../../../convex/_generated/api";
 import { Button } from "../../components/ui/button";
 import { learn, practice } from "../../navigation";
+import { activityForPeriod, localDay } from "./activity";
+import { MovementTotals } from "./MovementTotals";
+import { PracticeCharts } from "./PracticeCharts";
+import { SessionHistory } from "./SessionHistory";
 
 const activities = [
   { ...learn, icon: RiBookOpenLine, description: "Follow a lesson to learn a Yoga pose or Pilates exercise." },
@@ -10,9 +18,104 @@ const activities = [
 
 export default function Dashboard() {
   return (
-    <section className="mx-auto max-w-4xl px-6 py-12 sm:py-16">
-      <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Your Dashboard</h1>
-      <p className="mt-4 text-lg text-ink/80">No saved progress yet. Choose where to begin.</p>
+    <section className="page-width py-8 sm:py-12">
+      <PracticeHistoryBoundary />
+    </section>
+  );
+}
+
+class PracticeHistoryBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return <PracticeHistory />;
+    return (
+      <div>
+        <h1 className="text-4xl font-extrabold tracking-tight">Your Dashboard</h1>
+        <p className="mt-6" role="alert">We couldn’t load your Practice history.</p>
+        <Button className="mt-4" onClick={() => this.setState({ failed: false })}>Try again</Button>
+      </div>
+    );
+  }
+}
+
+const pageSize = 30;
+const historyStep = 5;
+
+function useToday() {
+  const [today, setToday] = useState(() => localDay(Date.now()));
+  useEffect(() => {
+    const timer = window.setTimeout(() => setToday(localDay(Date.now())), localDay(today, 1) - Date.now());
+    return () => window.clearTimeout(timer);
+  }, [today]);
+  return today;
+}
+
+function PracticeHistory() {
+  const [days, setDays] = useState(14);
+  const [visible, setVisible] = useState(historyStep);
+  const today = useToday();
+  const start = localDay(today, 1 - days);
+  const totals = useQuery(api.practice.totals);
+  const { results, status, loadMore } = usePaginatedQuery(api.practice.history, {}, { initialNumItems: pageSize });
+
+  // The newest-first page can end halfway through a day. Finish loading the
+  // chart window independently of how many history rows are visible.
+  const oldest = results.at(-1);
+  const needsChartData = status !== "Exhausted" && (!oldest || oldest.startedAt >= start);
+  useEffect(() => {
+    if (status === "CanLoadMore" && (needsChartData || visible > results.length)) loadMore(pageSize);
+  }, [status, needsChartData, visible, results.length, loadMore]);
+
+  if (totals === null) return <Navigate to="/login" replace />;
+  const loading = status === "LoadingFirstPage" || totals === undefined;
+  const hasMore = visible < results.length || status !== "Exhausted";
+
+  return (
+    <>
+      <header className="mb-7 flex flex-wrap items-center justify-between gap-5 sm:mb-9">
+        <h1 className="text-3xl font-extrabold tracking-tight min-[360px]:text-4xl sm:text-5xl">Your Dashboard</h1>
+        {results.length > 0 && (
+          <div className="flex flex-wrap items-center gap-3 max-sm:w-full">
+            <label className="relative flex items-center max-sm:grow">
+              <LuCalendarDays aria-hidden size={17} className="pointer-events-none absolute left-4" />
+              <select className="min-h-11 w-full cursor-pointer appearance-none rounded-full border border-ink/20 bg-white pr-10 pl-11 text-sm font-bold hover:border-ink/45"
+                aria-label="Chart date range" value={days} onChange={e => setDays(Number(e.target.value))}>
+                {[7, 14, 30].map(n => <option key={n} value={n}>Last {n} days</option>)}
+              </select>
+              <LuChevronDown aria-hidden size={17} className="pointer-events-none absolute right-4" />
+            </label>
+            <Button asChild className="max-sm:grow">
+              <Link to={practice.path}>Practice <LuArrowUpRight aria-hidden size={17} /></Link>
+            </Button>
+          </div>
+        )}
+      </header>
+      {loading ? <p role="status">Loading Practice history…</p> : !results.length ? <EmptyDashboard /> : (
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-6">
+          {needsChartData
+            ? <p role="status" className="grid h-84 place-items-center rounded-3xl bg-orange-50 lg:col-span-2">Loading charts…</p>
+            : <PracticeCharts activity={activityForPeriod(results, start, days)} />}
+          <SessionHistory
+            sessions={results.slice(0, visible)}
+            loading={visible > results.length}
+            onMore={hasMore ? () => setVisible(visible + historyStep) : undefined}
+          />
+          <MovementTotals totals={totals} />
+        </div>
+      )}
+    </>
+  );
+}
+
+function EmptyDashboard() {
+  return (
+    <>
+      <p className="mt-4 text-lg text-ink/80">No saved sessions yet. Finish a Practice session to see it here.</p>
       <div className="mt-8 grid gap-5 sm:grid-cols-2">
         {activities.map(({ path, label, description, icon: Icon }) => (
           <section key={path} className="flex flex-col items-start rounded-2xl bg-orange-50 p-7">
@@ -25,6 +128,6 @@ export default function Dashboard() {
           </section>
         ))}
       </div>
-    </section>
+    </>
   );
 }

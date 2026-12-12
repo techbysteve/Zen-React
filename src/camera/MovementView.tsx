@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Movement } from "../movements/catalog";
+import { movementReference } from "../movements/reference";
 import { progressUnits } from "../movements/levels";
 
 export type MovementControls = {
@@ -26,7 +27,8 @@ function focusTitle(title: HTMLHeadingElement | null) {
 export function MovementView({
   movement, children, feedback, positive, count, timer, step, headerAction, progressAction, startAction,
 }: MovementProps) {
-  const { discipline, difficulty, name, image, instructions } = movement;
+  const { discipline, difficulty, name } = movement;
+  const { image, instructions } = movementReference(movement);
   const unit = progressUnits[discipline];
 
   return (
