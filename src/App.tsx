@@ -5,12 +5,13 @@ import { ConvexReactClient, useConvexAuth, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { AppShell, type Account } from "./components/AppShell";
 import { Button } from "./components/ui/button";
-import { about, dashboard, learn, practice, tutorials, userGuide } from "./navigation";
+import { about, chairLessonPath, dashboard, learn, practice, tutorials, userGuide } from "./navigation";
 import Landing from "./pages/Landing/Landing";
 
 const LegacyStyles = lazy(() => import("./legacy/LegacyStyles"));
 const About = lazy(() => import("./pages/About/About"));
 const Tutorials = lazy(() => import("./pages/Tutorials/Tutorials"));
+const ChairPoseLesson = lazy(() => import("./pages/Learn/ChairPoseLesson"));
 const MovementCatalog = lazy(() => import("./pages/MovementCatalog"));
 const UserGuide = lazy(() => import("./pages/UserGuide/UserGuide"));
 const AccountPage = lazy(() => import("./pages/Account/AccountPage"));
@@ -66,12 +67,15 @@ function AppRoutes({ account, loading = false }: { account?: Account; loading?: 
           <Route path={userGuide.path} element={<UserGuide />} />
           <Route path={learn.path} element={<MovementCatalog mode="Learn" />} />
           <Route path={practice.path} element={<MovementCatalog mode="Practice" />} />
-          <Route element={<LegacyStyles />}>
-            <Route element={<ActivitySession accountId={account?.id} />}>
+          <Route element={<ActivitySession accountId={account?.id} />}>
+            <Route path={chairLessonPath} element={<ChairPoseLesson />} />
+            <Route element={<LegacyStyles />}>
               {Object.entries(activities).map(([path, Screen]) => (
                 <Route key={path} path={path} element={<Screen />} />
               ))}
             </Route>
+          </Route>
+          <Route element={<LegacyStyles />}>
             <Route path="*" element={<FourOhFour />} />
           </Route>
           <Route element={client ? <Outlet /> : <Unavailable />}>
