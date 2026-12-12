@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { RiArrowRightLine, RiFilePdf2Line } from "react-icons/ri";
 import manual from "../../assets/manual.pdf";
 import { Button } from "../../components/ui/button";
+import { sequenceTargets } from "../../movements/levels";
 import { tutorials } from "../../navigation";
 
 export default function UserGuide() {
@@ -33,10 +34,18 @@ export default function UserGuide() {
         </p>
         <ol className="list-decimal space-y-3 pl-5 marker:font-bold marker:text-rust">
           <li>
-            Choose <strong>Learn</strong> for instructions or <strong>Practice</strong> to work on
-            familiar movements. Select Yoga or Pilates, choose a difficulty, then select Go.
+            Choose <strong>Learn</strong> or <strong>Practice</strong>, then select Yoga or Pilates.
+            In Learn, choose a guided sequence or an individual lesson. In Practice, choose a movement.
           </li>
-          <li>Allow camera access when prompted. Step back until your whole body is in view.</li>
+          <li>
+            Select <strong>Open camera</strong> and allow access when prompted.
+            Step back until your whole body is in view.
+          </li>
+          <li>
+            Guided sequences advance after {sequenceTargets.Yoga} rounds per Yoga pose or {sequenceTargets.Pilates} repetitions
+            per Pilates exercise. In an individual lesson, select <strong>Mark as complete</strong> when
+            you’re ready after your first round or repetition.
+          </li>
         </ol>
         <p>
           To open your private Dashboard, sign in with Google or create an account

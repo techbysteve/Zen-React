@@ -1,9 +1,9 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { CameraView } from "../../camera/CameraView";
 import type { YogaPose } from "../../movements/catalog";
 import type { YogaFeedback } from "../../yoga/detector";
 import { initialHold, roundMs, updateHold } from "../../yoga/rounds";
-import { IndividualLesson } from "./IndividualLesson";
+import { LessonView, type LessonControls } from "./LessonView";
 
 const messages = {
   holding: "Great form! Keep holding.",
@@ -11,8 +11,11 @@ const messages = {
   adjust: "Adjust your pose to match the reference.",
 };
 
-export default function YogaLesson({ pose }: { pose: YogaPose }) {
+export default function YogaLesson({ pose, sequence, onComplete }: LessonControls & { pose: YogaPose }) {
+  const { difficulty } = pose;
   const hold = useRef(initialHold);
+  useLayoutEffect(() => { hold.current = initialHold; }, [pose]);
+
   const [feedback, setFeedback] = useState<YogaFeedback | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [rounds, setRounds] = useState(0);
@@ -20,18 +23,28 @@ export default function YogaLesson({ pose }: { pose: YogaPose }) {
   const loadDetector = useCallback(async (signal: AbortSignal) => {
     const { loadYogaDetector } = await import("../../yoga/detector");
     signal.throwIfAborted();
-    return loadYogaDetector(pose, signal);
-  }, [pose]);
+    return loadYogaDetector(difficulty, signal);
+  }, [difficulty]);
 
   function onFrame(result: YogaFeedback | null, timestamp: number) {
-    hold.current = updateHold(hold.current, result === "holding", timestamp);
+    const next = updateHold(hold.current, result === "holding", timestamp);
+    hold.current = next;
+    if (sequence && next.rounds >= sequence.target) {
+      onComplete(sequence.target);
+      setFeedback(null);
+      setSeconds(0);
+      setRounds(0);
+      return;
+    }
     setFeedback(result);
-    setSeconds(Math.floor(hold.current.partialMs / 1000));
-    setRounds(hold.current.rounds);
+    setSeconds(Math.floor(next.partialMs / 1000));
+    setRounds(next.rounds);
   }
 
   return (
-    <IndividualLesson
+    <LessonView
+      sequence={sequence}
+      onComplete={onComplete}
       movement={pose}
       count={rounds}
       positive={feedback === "holding"}
@@ -43,7 +56,7 @@ export default function YogaLesson({ pose }: { pose: YogaPose }) {
         </div>
       }
     >
-      <CameraView loadDetector={loadDetector} onFrame={onFrame} />
-    </IndividualLesson>
+      <CameraView target={pose.classIndex} loadDetector={loadDetector} onFrame={onFrame} />
+    </LessonView>
   );
 }

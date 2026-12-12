@@ -2,10 +2,11 @@ import { useState } from "react";
 import { generatePath, Link } from "react-router-dom";
 import { RiCameraLine, RiCloseLine } from "react-icons/ri";
 import { Button } from "../components/ui/button";
-import { cameraPath } from "../legacy/movements";
-import { disciplines, type Discipline, type Movement } from "../movements/catalog";
+import { practicePath } from "../legacy/movements";
+import { sequenceMovements, type Movement } from "../movements/catalog";
+import { disciplines, sequenceTargets, type Discipline } from "../movements/levels";
 import { MovementSelector } from "../movements/MovementSelector";
-import { individualLessonPath } from "../navigation";
+import { guidedSequences, individualLessonPath } from "../navigation";
 import { roundMs } from "../yoga/rounds";
 
 type Mode = "Learn" | "Practice";
@@ -20,7 +21,9 @@ export default function MovementCatalog({ mode }: { mode: Mode }) {
         <div>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{mode}</h1>
           <p className="mt-3 text-ink/75">
-            Choose a pose or exercise to see the steps before you open your camera.
+            {mode === "Learn"
+              ? "Follow a guided sequence or learn one movement at your own pace."
+              : "Choose a pose or exercise to see the steps before you open your camera."}
           </p>
         </div>
         <div role="group" aria-label="Discipline" className="flex rounded-full bg-orange-50 p-1 max-sm:w-full">
@@ -39,8 +42,44 @@ export default function MovementCatalog({ mode }: { mode: Mode }) {
         </div>
       </header>
 
+      {mode === "Learn" && (
+        <>
+          <SequencePicker discipline={discipline} />
+          <h2 className="mt-10 text-2xl font-extrabold">Individual lessons</h2>
+        </>
+      )}
       <MovementSelector discipline={discipline} onSelect={setSelected} />
       {selected && <MovementDetails movement={selected} mode={mode} onClose={() => setSelected(undefined)} />}
+    </section>
+  );
+}
+
+function SequencePicker({ discipline }: { discipline: Discipline }) {
+  const sequences = guidedSequences.filter((sequence) => sequence.discipline === discipline);
+  return (
+    <section className="mt-8 border-t border-ink/15 pt-6" aria-labelledby="guided-title">
+      <h2 id="guided-title" className="text-2xl font-extrabold">Guided sequences</h2>
+      <p className="mt-2 text-ink/75">
+        {discipline === "Yoga"
+          ? `Move on automatically after ${sequenceTargets[discipline]} rounds of ${roundMs / 1000} seconds per pose.`
+          : `Move on automatically after ${sequenceTargets[discipline]} repetitions per exercise.`}
+      </p>
+      <div className="mt-5 grid gap-4 md:grid-cols-3">
+        {sequences.map((sequence) => (
+          <article key={sequence.path} className="flex flex-col rounded-2xl bg-orange-50 p-5">
+            <h3 className="text-lg font-extrabold">{sequence.difficulty} {discipline}</h3>
+            <ol className="my-4 flex-1 list-inside list-decimal space-y-1 text-sm leading-6 marker:font-bold marker:text-rust">
+              {sequenceMovements(sequence).map(({ id, name }) => <li key={id}>{name}</li>)}
+            </ol>
+            <Button asChild className="self-start">
+              <Link to={sequence.path} state={{ openCamera: true }}>
+                <RiCameraLine aria-hidden size={18} /> Open camera
+                <span className="sr-only"> for {sequence.difficulty} {discipline} sequence</span>
+              </Link>
+            </Button>
+          </article>
+        ))}
+      </div>
     </section>
   );
 }
@@ -62,7 +101,7 @@ function cameraAction(mode: Mode, movement: Movement) {
     };
   }
   return {
-    path: cameraPath(mode, movement),
+    path: practicePath(movement),
     description: `Practice ${name} with live feedback.`,
   };
 }
@@ -98,20 +137,11 @@ function MovementDetails({ movement, mode, onClose }: MovementDetailsProps) {
       </div>
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 p-5 sm:px-8">
         <p className="text-sm text-ink/75">{description}</p>
-        <div className="flex flex-wrap gap-3">
-          <Button asChild>
-            <Link to={path} state={{ openCamera: true }}>
-              <RiCameraLine aria-hidden size={18} /> Open camera
-            </Link>
-          </Button>
-          {mode === "Learn" && discipline === "Pilates" && (
-            <Button asChild variant="outline">
-              <Link to={cameraPath(mode, movement)}>
-                <RiCameraLine aria-hidden size={18} /> Join {difficulty} sequence
-              </Link>
-            </Button>
-          )}
-        </div>
+        <Button asChild>
+          <Link to={path} state={{ openCamera: true }}>
+            <RiCameraLine aria-hidden size={18} /> Open camera
+          </Link>
+        </Button>
       </footer>
     </dialog>
   );

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { RiArrowRightLine } from "react-icons/ri";
 import { Button } from "../components/ui/button";
-import { difficulties, movements, type Discipline, type Movement } from "./catalog";
+import { movements, type Movement } from "./catalog";
+import { difficulties, type Discipline } from "./levels";
 
 const levels = ["All levels", ...difficulties] as const;
 

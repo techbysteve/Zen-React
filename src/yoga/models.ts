@@ -1,6 +1,6 @@
 import { createDetector, movenet, SupportedModels } from "@tensorflow-models/pose-detection";
 import { loadLayersModel } from "@tensorflow/tfjs";
-import type { Difficulty } from "../movements/catalog";
+import type { Difficulty } from "../movements/levels";
 
 export function createMoveNet() {
   return createDetector(SupportedModels.MoveNet, {

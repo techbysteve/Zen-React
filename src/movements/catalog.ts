@@ -2,11 +2,7 @@ import { PilatesImages } from "../pilatesposedata/PilatesImages";
 import { PilatesInstructions } from "../pilatesposedata/PilatesInstructions";
 import { YogaImages } from "../yogaposedata/YogaImages";
 import { YogaInstructions } from "../yogaposedata/YogaInstructions";
-
-export const disciplines = ["Yoga", "Pilates"] as const;
-export const difficulties = ["Beginner", "Intermediate", "Advanced"] as const;
-export type Discipline = (typeof disciplines)[number];
-export type Difficulty = (typeof difficulties)[number];
+import type { Difficulty, Discipline } from "./levels";
 
 type PoseKey = Exclude<keyof typeof YogaImages, "no_pose">;
 type ExerciseName = Exclude<keyof typeof PilatesImages, "No Pose">;
@@ -115,3 +111,7 @@ export type Movement = (typeof movements)[number];
 export type MovementId = Movement["id"];
 export type YogaPose = Extract<Movement, { discipline: "Yoga" }>;
 export type PilatesExercise = Extract<Movement, { discipline: "Pilates" }>;
+
+export function sequenceMovements({ discipline, difficulty }: { discipline: Discipline; difficulty: Difficulty }) {
+  return movements.filter((movement) => movement.discipline === discipline && movement.difficulty === difficulty);
+}

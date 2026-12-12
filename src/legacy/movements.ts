@@ -1,9 +1,10 @@
 import { useSearchParams } from "react-router-dom";
-import { movements, noPoseClass, type Difficulty, type Movement } from "../movements/catalog";
+import { movements, noPoseClass, type Movement } from "../movements/catalog";
+import type { Difficulty } from "../movements/levels";
 
-export function cameraPath(mode: "Learn" | "Practice", movement: Movement) {
+export function practicePath(movement: Movement) {
   const { discipline, difficulty, id } = movement;
-  const path = `/${discipline}-${mode}-${difficulty}`.toLowerCase();
+  const path = `/${discipline}-practice-${difficulty}`.toLowerCase();
   return `${path}?movement=${id}`;
 }
 

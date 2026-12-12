@@ -1,13 +1,14 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../components/ui/button";
 
-type Detector<Result> = {
-  detect: (video: HTMLVideoElement) => Promise<Result | null>;
+type Detector<Target, Result> = {
+  detect: (video: HTMLVideoElement, target: Target) => Promise<Result | null>;
   dispose: () => void;
 };
 
-type CameraProps<Result> = {
-  loadDetector: (signal: AbortSignal) => Promise<Detector<Result>>;
+type CameraProps<Target, Result> = {
+  target: Target;
+  loadDetector: (signal: AbortSignal) => Promise<Detector<Target, Result>>;
   onFrame: (result: Result | null, timestamp: number) => void;
 };
 
@@ -23,10 +24,11 @@ function stopTracks(stream: MediaStream) {
   stream.getTracks().forEach((track) => track.stop());
 }
 
-export function CameraView<Result>({ loadDetector, onFrame }: CameraProps<Result>) {
+export function CameraView<Target, Result>({ target, loadDetector, onFrame }: CameraProps<Target, Result>) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [status, setStatus] = useState<Status>("requesting");
   const [attempt, setAttempt] = useState(0);
+  const currentTarget = useEffectEvent(() => target);
   const report = useEffectEvent(onFrame);
 
   // Release the camera even when Suspense hides the route before it unmounts.
@@ -36,7 +38,7 @@ export function CameraView<Result>({ loadDetector, onFrame }: CameraProps<Result
     const { signal } = controller;
     let stream: MediaStream | undefined;
     let track: MediaStreamTrack;
-    let detector: Detector<Result> | undefined;
+    let detector: Detector<Target, Result> | undefined;
     let processing = false;
     let frame: number;
     let lastVideoTime = -1;
@@ -79,8 +81,10 @@ export function CameraView<Result>({ loadDetector, onFrame }: CameraProps<Result
         lastFrameAt = now;
         processing = true;
         try {
-          const result = await detector.detect(video);
-          if (!signal.aborted && now > interruptedAt) {
+          // A sequence can change targets without restarting the stream or model.
+          const frameTarget = currentTarget();
+          const result = await detector.detect(video, frameTarget);
+          if (!signal.aborted && now > interruptedAt && frameTarget === currentTarget()) {
             setStatus("ready");
             report(result, now);
           }
