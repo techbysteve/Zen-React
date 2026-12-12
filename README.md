@@ -48,7 +48,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open the URL Vite prints, usually [localhost:5173](http://localhost:5173). The landing page, About, Tutorials, user guide, and movement catalog in Learn and Practice work without an environment file, account, or camera. Select a movement to see its instructions and reference image. Only “Open camera” starts live feedback. Tutorial videos stream from YouTube. The original user guide PDF is bundled with the app.
+Open the URL Vite prints, usually [localhost:5173](http://localhost:5173). The landing page, About, Tutorials, user guide, and movement catalog in Learn and Practice work without an environment file, account, or camera. Select a movement to see its instructions and reference image. Select “Open camera” in Learn or “Start session” in Practice to begin live feedback. Practice requires an internet connection to start. Tutorial videos stream from YouTube. The original user guide PDF is bundled with the app.
 
 Run the following commands from the project root to check types, build, and serve the production output locally.
 
@@ -64,7 +64,7 @@ Deploy `dist/` at the site root. Serve existing files first (including `/manifes
 
 ## Local accounts with Convex Auth
 
-Guests can use Tutorials, Learn, and Practice without an environment file. Without `VITE_CONVEX_URL`, the account routes explain that sign-in is unavailable. The Dashboard requires a session. Practice counters are local to the current screen while saved progress is being migrated. Zen starts with an empty Convex database and never imports or updates Firebase accounts or data.
+Guests can use Tutorials, Learn, and Practice without an environment file. Without `VITE_CONVEX_URL`, the account routes explain that sign-in is unavailable. The Dashboard requires a session. Practice keeps one session in memory across movement, difficulty, and page changes within Zen. Select “Finish session” to release the camera and see the combined summary. Reloading clears the session. Zen starts with an empty Convex database and never imports or updates Firebase accounts or data.
 
 1. Run `bunx convex init` from the project root. Choose a new development project or an empty local deployment. The CLI writes the deployment selection and public `VITE_CONVEX_URL` to the ignored `.env.local`. Keep the same deployment selected for the steps below.
 2. Configure [Google OAuth](https://docs.convex.dev/auth/convex-auth/methods/oauth) in Google Cloud. Set up the consent screen and any test users, then create a **Web application** client. Register the exact redirect URI `<CONVEX_SITE_URL>/oauth/google/callback`. Get the HTTP actions origin with `bunx convex env get CONVEX_SITE_URL`. For example, a cloud development deployment uses `https://your-deployment.convex.site/oauth/google/callback`. A local backend typically uses `http://127.0.0.1:3211/oauth/google/callback`. The frontend origin is a separate setting.
@@ -87,7 +87,7 @@ For each hosted environment, repeat the provider setup with that deployment's ca
 
 ## Adding screens during the migration
 
-Register routes in `src/App.tsx`. Write new screens in TypeScript with Tailwind and the local shadcn/ui controls in `src/components/ui/`. Keep new screens outside the legacy style wrapper. Guard private routes with the current Convex account. Existing JavaScript is allowed temporarily with `allowJs` and `checkJs: false`. Files containing JSX use `.jsx` or `.tsx`. The legacy layout scopes Bootstrap to its own content, and Vite adapts the browser globals used by the old camera packages.
+Register routes in `src/App.tsx`. Write new screens in TypeScript with Tailwind and the local shadcn/ui controls in `src/components/ui/`. Keep new screens outside the legacy style wrapper. Guard private routes with the current Convex account. Existing JavaScript is allowed temporarily with `allowJs` and `checkJs: false`. Files containing JSX use `.jsx` or `.tsx`. The legacy layout scopes Bootstrap to its own content.
 
 # Inspiration
 

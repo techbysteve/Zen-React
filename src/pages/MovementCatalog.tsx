@@ -2,28 +2,35 @@ import { useState } from "react";
 import { generatePath, Link } from "react-router-dom";
 import { RiCameraLine, RiCloseLine } from "react-icons/ri";
 import { Button } from "../components/ui/button";
-import { practicePath } from "../legacy/movements";
 import { sequenceMovements, type Movement } from "../movements/catalog";
 import { disciplines, sequenceTargets, type Discipline } from "../movements/levels";
 import { MovementSelector } from "../movements/MovementSelector";
 import { guidedSequences, individualLessonPath } from "../navigation";
 import { roundMs } from "../yoga/rounds";
 
-type Mode = "Learn" | "Practice";
+type PracticeStart = {
+  online: boolean;
+  onStart: (movement: Movement) => void;
+};
 
-export default function MovementCatalog({ mode }: { mode: Mode }) {
-  const [discipline, setDiscipline] = useState<Discipline>("Yoga");
-  const [selected, setSelected] = useState<Movement>();
+type CatalogProps = {
+  practice?: PracticeStart;
+  initialMovement?: Movement;
+};
+
+export default function MovementCatalog({ practice, initialMovement }: CatalogProps) {
+  const [discipline, setDiscipline] = useState<Discipline>(initialMovement?.discipline ?? "Yoga");
+  const [selected, setSelected] = useState(initialMovement);
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-10">
       <header className="flex flex-wrap items-center justify-between gap-6">
         <div>
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{mode}</h1>
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{practice ? "Practice" : "Learn"}</h1>
           <p className="mt-3 text-ink/75">
-            {mode === "Learn"
-              ? "Follow a guided sequence or learn one movement at your own pace."
-              : "Choose a pose or exercise to see the steps before you open your camera."}
+            {practice
+              ? "Choose your first movement. You’ll need an internet connection to start."
+              : "Follow a guided sequence or learn one movement at your own pace."}
           </p>
         </div>
         <div role="group" aria-label="Discipline" className="flex rounded-full bg-orange-50 p-1 max-sm:w-full">
@@ -42,14 +49,14 @@ export default function MovementCatalog({ mode }: { mode: Mode }) {
         </div>
       </header>
 
-      {mode === "Learn" && (
+      {!practice && (
         <>
           <SequencePicker discipline={discipline} />
           <h2 className="mt-10 text-2xl font-extrabold">Individual lessons</h2>
         </>
       )}
       <MovementSelector discipline={discipline} onSelect={setSelected} />
-      {selected && <MovementDetails movement={selected} mode={mode} onClose={() => setSelected(undefined)} />}
+      {selected && <MovementDetails movement={selected} practice={practice} onClose={() => setSelected(undefined)} />}
     </section>
   );
 }
@@ -86,29 +93,12 @@ function SequencePicker({ discipline }: { discipline: Discipline }) {
 
 type MovementDetailsProps = {
   movement: Movement;
-  mode: Mode;
+  practice?: PracticeStart;
   onClose: () => void;
 };
 
-function cameraAction(mode: Mode, movement: Movement) {
-  const { id, name, discipline } = movement;
-  if (mode === "Learn") {
-    return {
-      path: generatePath(individualLessonPath, { movementId: id }),
-      description: discipline === "Yoga"
-        ? `Hold ${name} for ${roundMs / 1000} seconds to earn a round, then finish when you’re ready.`
-        : "Complete one repetition, then finish when you’re ready.",
-    };
-  }
-  return {
-    path: practicePath(movement),
-    description: `Practice ${name} with live feedback.`,
-  };
-}
-
-function MovementDetails({ movement, mode, onClose }: MovementDetailsProps) {
-  const { discipline, difficulty, name, instructions, image } = movement;
-  const { path, description } = cameraAction(mode, movement);
+function MovementDetails({ movement, practice, onClose }: MovementDetailsProps) {
+  const { id, discipline, difficulty, name, instructions, image } = movement;
 
   return (
     <dialog
@@ -136,12 +126,31 @@ function MovementDetails({ movement, mode, onClose }: MovementDetailsProps) {
         </div>
       </div>
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 p-5 sm:px-8">
-        <p className="text-sm text-ink/75">{description}</p>
-        <Button asChild>
-          <Link to={path} state={{ openCamera: true }}>
-            <RiCameraLine aria-hidden size={18} /> Open camera
-          </Link>
-        </Button>
+        {practice ? (
+          <>
+            <p role="status" className="max-w-md text-sm text-ink/75">
+              {practice.online
+                ? `Start your camera for ${discipline}. You can change movements and levels. Finish the session to switch disciplines.`
+                : "You’re offline. Connect to the internet to start Practice."}
+            </p>
+            <Button disabled={!practice.online} onClick={() => practice.onStart(movement)}>
+              <RiCameraLine aria-hidden size={18} /> Start session
+            </Button>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-ink/75">
+              {discipline === "Yoga"
+                ? `Hold ${name} for ${roundMs / 1000} seconds to earn a round, then finish when you’re ready.`
+                : "Complete one repetition, then finish when you’re ready."}
+            </p>
+            <Button asChild>
+              <Link to={generatePath(individualLessonPath, { movementId: id })} state={{ openCamera: true }}>
+                <RiCameraLine aria-hidden size={18} /> Open camera
+              </Link>
+            </Button>
+          </>
+        )}
       </footer>
     </dialog>
   );

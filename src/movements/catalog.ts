@@ -7,10 +7,6 @@ import type { Difficulty, Discipline } from "./levels";
 type PoseKey = Exclude<keyof typeof YogaImages, "no_pose">;
 type ExerciseName = Exclude<keyof typeof PilatesImages, "No Pose">;
 
-// The classifier for each difficulty includes a background class. Its index
-// varies, so a pose's position in a sequence is not its classifier output.
-export const noPoseClass = { Beginner: 3, Intermediate: 1, Advanced: 5 } as const;
-
 function yogaPose<Id extends string>(
   id: Id,
   name: string,

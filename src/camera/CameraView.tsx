@@ -1,4 +1,4 @@
-import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import { useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../components/ui/button";
 
 type Detector<Target, Result> = {
@@ -28,7 +28,9 @@ export function CameraView<Target, Result>({ target, loadDetector, onFrame }: Ca
   const videoRef = useRef<HTMLVideoElement>(null);
   const [status, setStatus] = useState<Status>("requesting");
   const [attempt, setAttempt] = useState(0);
-  const currentTarget = useEffectEvent(() => target);
+  // Returning to the same movement must not accept an earlier in-flight frame.
+  const selection = useMemo(() => ({ target }), [target]);
+  const currentSelection = useEffectEvent(() => selection);
   const report = useEffectEvent(onFrame);
 
   // Release the camera even when Suspense hides the route before it unmounts.
@@ -81,10 +83,9 @@ export function CameraView<Target, Result>({ target, loadDetector, onFrame }: Ca
         lastFrameAt = now;
         processing = true;
         try {
-          // A sequence can change targets without restarting the stream or model.
-          const frameTarget = currentTarget();
-          const result = await detector.detect(video, frameTarget);
-          if (!signal.aborted && now > interruptedAt && frameTarget === currentTarget()) {
+          const frameSelection = currentSelection();
+          const result = await detector.detect(video, frameSelection.target);
+          if (!signal.aborted && now > interruptedAt && frameSelection === currentSelection()) {
             setStatus("ready");
             report(result, now);
           }

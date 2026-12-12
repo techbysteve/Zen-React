@@ -38,13 +38,20 @@ export default function UserGuide() {
             In Learn, choose a guided sequence or an individual lesson. In Practice, choose a movement.
           </li>
           <li>
-            Select <strong>Open camera</strong> and allow access when prompted.
+            Select <strong>Open camera</strong> in Learn or <strong>Start session</strong> in Practice.
+            Allow camera access when prompted.
             Step back until your whole body is in view.
           </li>
           <li>
             Guided sequences advance after {sequenceTargets.Yoga} rounds per Yoga pose or {sequenceTargets.Pilates} repetitions
             per Pilates exercise. In an individual lesson, select <strong>Mark as complete</strong> when
             you’re ready after your first round or repetition.
+          </li>
+          <li>
+            In Practice, change poses or exercises across levels. Completed rounds and repetitions
+            stay in your session. Switching clears any unfinished hold or repetition.
+            Select <strong>Finish session</strong> to close your camera and see your totals.
+            Start a new session to change disciplines.
           </li>
         </ol>
         <p>
