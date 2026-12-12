@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { ConvexAuthProvider, useAuthActions } from "@convex-dev/auth/react";
 import { ConvexReactClient, useConvexAuth, useQuery } from "convex/react";
@@ -46,6 +46,15 @@ function Unavailable() {
   );
 }
 
+// A session may resolve after the guest screen has already mounted. Once a
+// signed-in person uses it, leave the activity when that account goes away.
+function ActivitySession({ accountId }: { accountId?: string }) {
+  const [owner, setOwner] = useState(accountId);
+  if (owner && owner !== accountId) return <Navigate to="/" replace />;
+  if (!owner && accountId) setOwner(accountId);
+  return <Outlet />;
+}
+
 function AppRoutes({ account, loading = false }: { account?: Account; loading?: boolean }) {
   return (
     <Suspense fallback={<p role="status" className="p-6">Loading Zen…</p>}>
@@ -57,16 +66,18 @@ function AppRoutes({ account, loading = false }: { account?: Account; loading?: 
           <Route path={tutorials.path} element={<Tutorials />} />
           <Route path={userGuide.path} element={<UserGuide />} />
           <Route element={<LegacyStyles />}>
-            {Object.entries(activities).map(([path, Screen]) => (
-              <Route key={path} path={path} element={<Screen />} />
-            ))}
+            <Route element={<ActivitySession accountId={account?.id} />}>
+              {Object.entries(activities).map(([path, Screen]) => (
+                <Route key={path} path={path} element={<Screen />} />
+              ))}
+            </Route>
             <Route path="*" element={<FourOhFour />} />
           </Route>
           <Route element={client ? <Outlet /> : <Unavailable />}>
             <Route element={account ? <Navigate to={dashboard.path} replace /> : <Outlet />}>
-              <Route path="login" element={<AccountPage key="login" mode="login" />} />
-              <Route path="signup" element={<AccountPage key="signup" mode="signup" />} />
-              <Route path="forgot-password" element={<AccountPage key="forgot" mode="forgot" />} />
+              <Route path="login" element={<AccountPage mode="login" />} />
+              <Route path="signup" element={<AccountPage mode="signup" />} />
+              <Route path="forgot-password" element={<AccountPage mode="forgot" />} />
               <Route path="validate-email" element={<AccountPage mode="validate" />} />
               <Route path="reset-password" element={<AccountPage mode="reset" />} />
             </Route>
