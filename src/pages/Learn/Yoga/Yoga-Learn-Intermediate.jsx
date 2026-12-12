@@ -8,7 +8,6 @@ import { drawPoint, drawSegment } from "../../../utils/helper";
 import { landmarks_to_embedding } from "../../../tflib/FeatureVectorExtractor";
 import { YogaImages } from "../../../yogaposedata/YogaImages";
 import { YogaInstructions } from "../../../yogaposedata/YogaInstructions";
-import { MinimalFooter } from "../../../containers";
 import ClipLoader from "react-spinners/ClipLoader";
 import RotateDevice from "../../../components/RotateDevice/RotateDevice";
 import Confetti from "react-confetti";
@@ -219,7 +218,6 @@ function Yoga() {
                 <h3>{feedback}</h3>
               </div>
             </div>
-            <MinimalFooter />
           </div>
         )}
       </>

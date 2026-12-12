@@ -1,7 +1,6 @@
 import React from "react";
 import "./RotateDevice.css";
 import rotate from "../../assets/rotate.png";
-import { MinimalFooter } from "../../containers";
 
 export default function RotateDevice() {
   return (
@@ -12,7 +11,6 @@ export default function RotateDevice() {
           <p>Please rotate your device and <strong onClick={() => {window.location.reload(false);}}>refresh</strong></p>
         </center>
       </div>
-      <MinimalFooter />
     </div>
   );
 }

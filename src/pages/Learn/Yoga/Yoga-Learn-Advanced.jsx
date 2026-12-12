@@ -10,7 +10,6 @@ import { YogaImages } from "../../../yogaposedata/YogaImages";
 import { YogaInstructions } from "../../../yogaposedata/YogaInstructions";
 import ClipLoader from "react-spinners/ClipLoader";
 import RotateDevice from "../../../components/RotateDevice/RotateDevice";
-import { MinimalFooter } from "../../../containers";
 
 import Confetti from "react-confetti";
 
@@ -223,7 +222,6 @@ function Yoga() {
                 <h3>{feedback}</h3>
               </div>
             </div>
-            <MinimalFooter />
           </div>
         )}
       </>

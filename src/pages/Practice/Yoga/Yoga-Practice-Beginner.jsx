@@ -10,7 +10,6 @@ import { landmarks_to_embedding } from "../../../tflib/FeatureVectorExtractor";
 import { YogaImages } from "../../../yogaposedata/YogaImages";
 import { YogaInstructions } from "../../../yogaposedata/YogaInstructions";
 import ClipLoader from "react-spinners/ClipLoader";
-import { MinimalFooter } from "../../../containers";
 import RotateDevice from "../../../components/RotateDevice/RotateDevice";
 import "./Yoga-Practice-Beginner.css";
 
@@ -207,8 +206,6 @@ function Yoga() {
                 <p>{feedback}</p>
               </div>
             </div>
-
-            <MinimalFooter />
           </div>
         )}
       </>

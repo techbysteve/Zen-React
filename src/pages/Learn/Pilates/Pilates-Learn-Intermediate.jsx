@@ -4,7 +4,6 @@ import React, { useRef } from "react";
 import Webcam from "react-webcam";
 import useState from "react-usestateref";
 import RotateDevice from "../../../components/RotateDevice/RotateDevice";
-import { MinimalFooter } from "../../../containers";
 import Confetti from "react-confetti";
 import { PilatesImages } from "../../../pilatesposedata/PilatesImages";
 import { PilatesInstructions } from "../../../pilatesposedata/PilatesInstructions";
@@ -171,8 +170,6 @@ function Pilates() {
             <p>Repetitions: {counter}/12</p>
           </div>
         </div>
-
-        <MinimalFooter />
       </div>
     );
   }

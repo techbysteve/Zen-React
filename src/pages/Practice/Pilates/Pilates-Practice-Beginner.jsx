@@ -2,7 +2,6 @@ import { pilatesLevel, useInitialMovementIndex } from "../../../legacy/movements
 import { drawPilatesOverlay, pilatesPosition, usePilatesCamera } from "../../../legacy/pilatesCamera";
 import React, { useRef, useEffect } from "react";
 import Webcam from "react-webcam";
-import { MinimalFooter } from "../../../containers";
 import { PilatesImages } from "../../../pilatesposedata/PilatesImages";
 import { PilatesInstructions } from "../../../pilatesposedata/PilatesInstructions";
 import useState from "react-usestateref";
@@ -180,8 +179,6 @@ function Pilates_Practice() {
             <p>Repetitions: {counter}</p>
           </div>
         </div>
-
-        <MinimalFooter />
       </div>
     );
   }
