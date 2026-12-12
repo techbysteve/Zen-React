@@ -16,11 +16,13 @@ function classify(points: Keypoint[], classifier: LayersModel, classIndex: numbe
     // Keep all 17 points in MoveNet order, including low-confidence ones.
     const input = landmarks_to_embedding(points.map(({ x, y }) => [x, y]));
     const scores = classifier.predict(input);
-    if (Array.isArray(scores)) throw new Error("Unexpected Yoga classifier outputs");
+    if (Array.isArray(scores) || scores.size !== 6) {
+      throw new Error("Unexpected Yoga classifier outputs");
+    }
     return scores.dataSync()[classIndex];
   });
 
-  if (!Number.isFinite(confidence)) return null;
+  if (!Number.isFinite(confidence)) throw new Error("Invalid Yoga classifier score");
   if (confidence > 0.97) return "holding";
   return confidence > 0.75 ? "almost" : "adjust";
 }

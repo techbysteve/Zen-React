@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { RiArrowLeftLine, RiCheckboxCircleLine } from "react-icons/ri";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigationType } from "react-router-dom";
 import { Button } from "../../components/ui/button";
 import type { Movement } from "../../movements/catalog";
 import { learn } from "../../navigation";
@@ -15,6 +15,10 @@ type LessonProps = {
 };
 
 export function IndividualLesson({ movement, children, feedback, positive, count, timer }: LessonProps) {
+  const { state } = useLocation();
+  const navigation = useNavigationType();
+  // A reload or history traversal can retain the catalog link’s state.
+  const [started, setStarted] = useState(navigation === "PUSH" && state?.openCamera === true);
   const [result, setResult] = useState<number>();
   const { discipline, difficulty, name, image, instructions } = movement;
   const unit = discipline === "Yoga" ? "round" : "repetition";
@@ -45,7 +49,11 @@ export function IndividualLesson({ movement, children, feedback, positive, count
       </header>
       <div className="grid items-start gap-7 lg:grid-cols-[3fr_2fr] lg:gap-10">
         <div>
-          {children}
+          {started ? children : (
+            <div className="grid aspect-4/3 max-h-[52dvh] place-items-center rounded-3xl bg-ink">
+              <Button variant="accent" onClick={() => setStarted(true)}>Open camera</Button>
+            </div>
+          )}
           <div className="mt-3 rounded-2xl bg-orange-50 p-4 sm:p-5">
             <p role="status" className={`font-bold ${positive ? "text-emerald-800" : "text-ink"}`}>
               {feedback}

@@ -1,16 +1,14 @@
 import { useRef, useState } from "react";
 import { CameraView } from "../../camera/CameraView";
-import { movements } from "../../movements/catalog";
+import { chairPose } from "../../movements/catalog";
 import type { YogaFeedback } from "../../yoga/detector";
 import { initialHold, roundMs, updateHold } from "../../yoga/rounds";
 import { IndividualLesson } from "./IndividualLesson";
 
-const chair = movements.find((movement) => movement.id === "yoga-chair")!;
-
 async function loadDetector(signal: AbortSignal) {
   const { loadYogaDetector } = await import("../../yoga/detector");
   signal.throwIfAborted();
-  return loadYogaDetector(chair, signal);
+  return loadYogaDetector(chairPose, signal);
 }
 
 const messages = {
@@ -34,7 +32,7 @@ export default function ChairPoseLesson() {
 
   return (
     <IndividualLesson
-      movement={chair}
+      movement={chairPose}
       count={rounds}
       positive={feedback === "holding"}
       feedback={feedback ? messages[feedback] : "Keep your whole body in the camera view."}

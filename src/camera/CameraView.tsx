@@ -1,7 +1,7 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../components/ui/button";
 
-export type Detector<Result> = {
+type Detector<Result> = {
   detect: (video: HTMLVideoElement) => Promise<Result | null>;
   dispose: () => void;
 };
@@ -19,27 +19,34 @@ const errors = {
 
 type Status = "requesting" | "loading" | "ready" | keyof typeof errors;
 
+function stopTracks(stream: MediaStream) {
+  stream.getTracks().forEach((track) => track.stop());
+}
+
 export function CameraView<Result>({ loadDetector, onFrame }: CameraProps<Result>) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [status, setStatus] = useState<Status>("requesting");
   const [attempt, setAttempt] = useState(0);
   const report = useEffectEvent(onFrame);
 
-  useEffect(() => {
+  // Release the camera even when Suspense hides the route before it unmounts.
+  useLayoutEffect(() => {
     const video = videoRef.current!;
     const controller = new AbortController();
     const { signal } = controller;
     let stream: MediaStream | undefined;
+    let track: MediaStreamTrack;
     let detector: Detector<Result> | undefined;
     let processing = false;
     let frame: number;
     let lastVideoTime = -1;
+    let lastFrameAt = -1;
     let interruptedAt = -1;
 
     function stop() {
       controller.abort();
       cancelAnimationFrame(frame);
-      stream?.getTracks().forEach((track) => track.stop());
+      if (stream) stopTracks(stream);
       video.srcObject = null;
       if (!processing) detector?.dispose();
     }
@@ -58,10 +65,18 @@ export function CameraView<Result>({ loadDetector, onFrame }: CameraProps<Result
 
     async function detect(now: number) {
       if (signal.aborted || !detector) return;
-      if (document.hidden || video.paused || video.readyState < 2 || stream?.getVideoTracks()[0].muted) {
+      if (document.hidden || video.paused || video.readyState < 2 || track.muted) {
         interrupt();
-      } else if (video.currentTime !== lastVideoTime) {
+      } else if (video.currentTime === lastVideoTime) {
+        // A frozen stream may never emit "waiting". Allow normal frame spacing,
+        // then pause from the last fresh frame, even on a silent stall.
+        if (now - lastFrameAt >= 500) {
+          if (lastFrameAt > interruptedAt) report(null, lastFrameAt);
+          interrupt();
+        }
+      } else {
         lastVideoTime = video.currentTime;
+        lastFrameAt = now;
         processing = true;
         try {
           const result = await detector.detect(video);
@@ -80,14 +95,15 @@ export function CameraView<Result>({ loadDetector, onFrame }: CameraProps<Result
     }
 
     async function start() {
+      interrupt();
       setStatus("requesting");
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
         if (signal.aborted) {
-          stream.getTracks().forEach((track) => track.stop());
+          stopTracks(stream);
           return;
         }
-        const [track] = stream.getVideoTracks();
+        [track] = stream.getVideoTracks();
         track.addEventListener("ended", () => fail("camera"), { signal });
         track.addEventListener("mute", interrupt, { signal });
         video.srcObject = stream;
@@ -112,6 +128,7 @@ export function CameraView<Result>({ loadDetector, onFrame }: CameraProps<Result
       if (document.hidden) interrupt();
     }, { signal });
     video.addEventListener("waiting", interrupt, { signal });
+    video.addEventListener("pause", interrupt, { signal });
     window.addEventListener("pagehide", () => fail("camera"), { signal });
     void start();
     return () => {
