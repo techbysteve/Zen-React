@@ -1,3 +1,4 @@
+import { useInitialMovementIndex, yogaLevel } from "../../../legacy/movements";
 import { useYogaCamera } from "../../../legacy/useYogaCamera";
 import React, { useRef, useEffect } from "react";
 import useState from "react-usestateref";
@@ -12,20 +13,16 @@ import ClipLoader from "react-spinners/ClipLoader";
 import { MinimalFooter } from "../../../containers";
 import RotateDevice from "../../../components/RotateDevice/RotateDevice";
 import "./Yoga-Practice-Intermediate.css";
-let poseList = [
-  { name: "camel" },
-  { name: "plank" },
-  { name: "upward_dog" },
-  { name: "warrior1" },
-  { name: "warrior2" },
-];
+const { poseList, classNumbers } = yogaLevel("Intermediate");
+
 function Yoga() {
+  const initialIndex = useInitialMovementIndex(poseList);
   const holding = useRef(false);
   const skeletonColor = useRef("rgb(160, 32, 240)");
   const webcamRef = useRef(null);
   const canvasRef = useRef(null);
 
-  const [currentPose, setCurrentPose, currentPoseRef] = useState("camel");
+  const [currentPose, setCurrentPose, currentPoseRef] = useState(poseList[initialIndex].name);
   const [startingTime, setStartingTime] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [poseTime, setPoseTime] = useState(0);
@@ -55,15 +52,6 @@ function Yoga() {
       incrementRound();
     }
   }, [currentTime]);
-
-  const CLASS_NO = {
-    camel: 0,
-    no_pose: 1,
-    plank: 2,
-    upward_dog: 3,
-    warrior1: 4,
-    warrior2: 5,
-  };
 
   const detectPose = async (detector, poseClassifier) => {
     if (
@@ -107,7 +95,7 @@ function Yoga() {
         const classification = poseClassifier.predict(processedInput);
         //console.log(classification);
         classification.array().then((data) => {
-          const classNo = CLASS_NO[currentPoseRef.current];
+          const classNo = classNumbers[currentPoseRef.current];
           //console.log(data[0][classNo]);
           //console.log(currentPoseRef.current);
           if (data[0][classNo] < 0.75) {

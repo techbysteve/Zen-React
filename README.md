@@ -48,7 +48,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open the URL Vite prints, usually [localhost:5173](http://localhost:5173). The landing page, About, Tutorials, and user guide work without an environment file, account, or camera. Tutorial videos stream from YouTube. The original user guide PDF is bundled with the app.
+Open the URL Vite prints, usually [localhost:5173](http://localhost:5173). The landing page, About, Tutorials, user guide, and movement catalog in Learn and Practice work without an environment file, account, or camera. Select a movement to see its instructions and reference image. Only “Open camera” starts live feedback. Tutorial videos stream from YouTube. The original user guide PDF is bundled with the app.
 
 Run the following commands from the project root to check types, build, and serve the production output locally.
 

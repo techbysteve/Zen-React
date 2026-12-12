@@ -1,3 +1,4 @@
+import { pilatesLevel, useInitialMovementIndex } from "../../../legacy/movements";
 import { drawPilatesOverlay, usePilatesCamera } from "../../../legacy/pilatesCamera";
 import React, { useRef, useEffect } from "react";
 import Webcam from "react-webcam";
@@ -21,34 +22,10 @@ function find_angle(p1, p2, p3) {
   return angle_degrees;
 }
 
+const exercise_pack = pilatesLevel("Intermediate");
+
 function Pilates_Practice() {
-  var exercise_pack = [
-    {
-      name: "Lunges",
-      pose_landmark_1: 23,
-      pose_landmark_2: 25,
-      pose_landmark_3: 27,
-      max_angle: 175,
-      min_angle: 95,
-    },
-    {
-      name: "Side Lunge",
-      pose_landmark_1: 23,
-      pose_landmark_2: 24,
-      pose_landmark_3: 26,
-      max_angle: 110,
-      min_angle: 90,
-    },
-    {
-      name: "Squats",
-      pose_landmark_1: 23,
-      pose_landmark_2: 25,
-      pose_landmark_3: 27,
-      max_angle: 175,
-      min_angle: 89,
-    },
-  ]; //pose array
-  // var current_exercise_index = 0;
+  const initialIndex = useInitialMovementIndex(exercise_pack);
 
   const webcamRef = useRef(null);
   const canvasRef = useRef(null);
@@ -59,7 +36,7 @@ function Pilates_Practice() {
 
   stage = null;
   const [counter, setCounter] = useState(0); //hook to deal with counter
-  const [currentPose, setCurrentPose, currentPoseRef] = useState("Lunges");
+  const [currentPose, setCurrentPose, currentPoseRef] = useState(exercise_pack[initialIndex].name);
 
   const [toggleImage, setToggleImage] = useState(true);
 
@@ -130,16 +107,14 @@ function Pilates_Practice() {
         (current_exercise) => current_exercise.name === currentPoseRef.current
       );
 
-      angle_deg = find_angle(
-        poseResults[current_exercise.pose_landmark_1],
-        poseResults[current_exercise.pose_landmark_2],
-        poseResults[current_exercise.pose_landmark_3]
-      );
+      const { landmarks, startAbove, targetBelow } = current_exercise.angle;
+      const [a, b, c] = landmarks;
+      angle_deg = find_angle(poseResults[a], poseResults[b], poseResults[c]);
 
-      if (angle_deg > current_exercise.max_angle) {
+      if (angle_deg > startAbove) {
         stage = "down";
       }
-      if (angle_deg < current_exercise.min_angle && stage === "down") {
+      if (angle_deg < targetBelow && stage === "down") {
         stage = "up";
 
         incrementCounter();

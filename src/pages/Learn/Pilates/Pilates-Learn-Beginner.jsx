@@ -1,3 +1,4 @@
+import { pilatesLevel, useInitialMovementIndex } from "../../../legacy/movements";
 import { drawPilatesOverlay, usePilatesCamera } from "../../../legacy/pilatesCamera";
 import React, { useRef } from "react";
 import Webcam from "react-webcam";
@@ -20,43 +21,11 @@ function find_angle(p1, p2, p3) {
   return angle_degrees;
 }
 
-function Pilates() {
-  var exercise_pack = [
-    {
-      name: "Right Curl",
-      pose_landmark_1: 12,
-      pose_landmark_2: 14,
-      pose_landmark_3: 16,
-      max_angle: 160,
-      min_angle: 30,
-    },
-    {
-      name: "Left Curl",
-      pose_landmark_1: 11,
-      pose_landmark_2: 13,
-      pose_landmark_3: 15,
-      max_angle: 160,
-      min_angle: 30,
-    },
-    {
-      name: "Lateral Raise",
-      pose_landmark_1: 13,
-      pose_landmark_2: 11,
-      pose_landmark_3: 23,
-      max_angle: 77,
-      min_angle: 10,
-    },
+const exercise_pack = pilatesLevel("Beginner");
 
-    {
-      name: "No Pose",
-      pose_landmark_1: 0,
-      pose_landmark_2: 0,
-      pose_landmark_3: 0,
-      max_angle: 160,
-      min_angle: 30,
-    },
-  ];
-  var current_exercise_index = 0;
+function Pilates() {
+  const initialIndex = useInitialMovementIndex(exercise_pack);
+  var current_exercise_index = initialIndex;
   var current_exercise = exercise_pack[current_exercise_index];
   const webcamRef = useRef(null);
   const canvasRef = useRef(null);
@@ -79,7 +48,7 @@ function Pilates() {
     setCounter(0);
   }
   const [exercise_name_for_display, setexercise_name_for_display] =
-    useState("Right Curl");
+    useState(current_exercise.name);
   function changeDisplay() {
     setexercise_name_for_display(current_exercise.name);
   }
@@ -132,42 +101,32 @@ function Pilates() {
       drawPilatesOverlay(canvasCtx, results);
       canvasCtx.restore();
 
+      if (!current_exercise) return;
       poseResults = results.poseWorldLandmarks;
-      angle_deg = find_angle(
-        poseResults[current_exercise.pose_landmark_1],
-        poseResults[current_exercise.pose_landmark_2],
-        poseResults[current_exercise.pose_landmark_3]
-      );
+      const { landmarks, startAbove, targetBelow } = current_exercise.angle;
+      const [a, b, c] = landmarks;
+      angle_deg = find_angle(poseResults[a], poseResults[b], poseResults[c]);
 
-      if (angle_deg > current_exercise.max_angle) {
+      if (angle_deg > startAbove) {
         stage = "down";
       }
-      if (angle_deg < current_exercise.min_angle && stage === "down") {
+      if (angle_deg < targetBelow && stage === "down") {
         stage = "up";
 
         incrementCounter();
       }
-      if (counterRef.current === 12 && current_exercise_index < 2) {
+      if (counterRef.current === 12) {
         resetCounter();
-
-        current_exercise_index += 1;
-        console.log("Updated current exercise index");
-
-        current_exercise = exercise_pack[current_exercise_index];
-        console.log(current_exercise.name);
-        changeDisplay();
-      }
-      if (counterRef.current === 12 && current_exercise_index === 2) {
-        resetCounter();
-
-        current_exercise = exercise_pack[exercise_pack.length - 1];
-        console.log(current_exercise.name);
-        console.log("Finished");
+        current_exercise = exercise_pack[++current_exercise_index];
+        if (current_exercise) {
+          changeDisplay();
+          return;
+        }
+        setexercise_name_for_display("No Pose");
         setSparkles(true);
         setTimeout(function () {
           setSparkles(false);
         }, 20000);
-        changeDisplay();
       }
     } catch (error) {}
   }
