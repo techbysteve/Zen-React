@@ -1,6 +1,7 @@
-import { createDetector, movenet, SupportedModels, type PoseDetector } from "@tensorflow-models/pose-detection";
-import { loadLayersModel, type LayersModel } from "@tensorflow/tfjs";
+import type { PoseDetector } from "@tensorflow-models/pose-detection";
+import type { LayersModel } from "@tensorflow/tfjs";
 import { useEffect, useEffectEvent, useState } from "react";
+import { createMoveNet, loadYogaClassifier } from "../yoga/models";
 
 // Keep the detection loop and its models scoped to the mounted activity,
 // including when sign-out happens during a model download or a frame.
@@ -24,13 +25,9 @@ export function useYogaCamera(
     }
 
     async function start() {
-      detector = await createDetector(SupportedModels.MoveNet, {
-        modelType: movenet.modelType.SINGLEPOSE_THUNDER,
-      });
+      detector = await createMoveNet();
       if (!active) return detector.dispose();
-      classifier = await loadLayersModel(
-        `https://raw.githubusercontent.com/Maverick-2000/Zen-Movenet/master/${difficulty}/model/model.json`,
-      );
+      classifier = await loadYogaClassifier(difficulty);
       if (!active) return classifier.dispose();
       setLoading(false);
       interval = window.setInterval(async () => {
