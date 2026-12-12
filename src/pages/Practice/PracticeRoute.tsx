@@ -1,13 +1,14 @@
 import { useState, useSyncExternalStore } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { LiveMovement } from "../../camera/LiveMovement";
 import { Button } from "../../components/ui/button";
-import { ActivitySummary } from "../../movements/ActivitySummary";
+import { ActivitySummary, movementResults } from "../../movements/ActivitySummary";
 import { movements, sequenceMovements, type Movement } from "../../movements/catalog";
 import { difficulties, type Difficulty, type Discipline } from "../../movements/levels";
-import { practice } from "../../navigation";
+import { dashboard, practice } from "../../navigation";
 import MovementCatalog from "../MovementCatalog";
-import type { PracticeSession, usePracticeSession } from "./session";
+import { SessionDetails } from "./SessionDetails";
+import type { usePracticeSession } from "./session";
 
 function subscribeToConnection(update: () => void) {
   window.addEventListener("online", update);
@@ -22,7 +23,7 @@ type PracticeProps = ReturnType<typeof usePracticeSession> & {
   level?: { difficulty: Difficulty; discipline: Discipline };
 };
 
-export default function PracticeRoute({ level, session, start, select, earn, finish, reset }: PracticeProps) {
+export default function PracticeRoute({ level, session, start, select, earn, finish, retry, reset }: PracticeProps) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const online = useSyncExternalStore(subscribeToConnection, () => navigator.onLine);
@@ -40,21 +41,35 @@ export default function PracticeRoute({ level, session, start, select, earn, fin
     return <MovementCatalog key={initialMovement?.id} initialMovement={initialMovement} practice={{ online, onStart }} />;
   }
 
-  const { movement, startedAt, finishedAt, totals } = session;
+  const { movement, summary, saveStatus, totals } = session;
   const { discipline } = movement;
-  if (finishedAt !== undefined) {
+  if (summary) {
     function newSession() {
       reset();
       navigate(practice.path, { replace: true });
     }
     return (
-      <SessionSummary
-        discipline={discipline}
-        date={new Date(startedAt)}
-        durationMs={finishedAt - startedAt}
-        totals={totals}
-        onNewSession={newSession}
-      />
+      <ActivitySummary
+        title="Session summary"
+        subtitle={`Practice · ${discipline}`}
+        results={movementResults(totals, discipline)}
+        details={<SessionDetails startedAt={summary.startedAt} durationMs={summary.durationMs} />}
+      >
+        {saveStatus === "saving" && <p role="status">Saving your session…</p>}
+        {saveStatus === "saved" && <p role="status">Session saved to your Dashboard.</p>}
+        {saveStatus === "failed" && (
+          <p role="alert" className="text-rust">
+            {online ? "We couldn’t confirm the save. Please try again." : "You’re offline. Reconnect to save your session."}
+          </p>
+        )}
+        <div className="mt-4 flex flex-wrap justify-center gap-3">
+          {saveStatus === "failed" && <Button disabled={!online} onClick={retry}>Retry save</Button>}
+          {saveStatus === "saved" && <Button asChild><Link to={dashboard.path}>View Dashboard</Link></Button>}
+          <Button variant={saveStatus ? "outline" : "default"} disabled={saveStatus === "saving"} onClick={newSession}>
+            {saveStatus === "failed" ? "Discard and start over" : "New session"}
+          </Button>
+        </div>
+      </ActivitySummary>
     );
   }
 
@@ -91,36 +106,5 @@ export default function PracticeRoute({ level, session, start, select, earn, fin
         </label>
       }
     />
-  );
-}
-
-type SessionSummaryProps = {
-  discipline: Discipline;
-  date: Date;
-  durationMs: number;
-  totals: PracticeSession["totals"];
-  onNewSession: () => void;
-};
-
-function SessionSummary({ discipline, date, durationMs, totals, onNewSession }: SessionSummaryProps) {
-  const seconds = Math.max(0, Math.floor(durationMs / 1000));
-  const results = movements.flatMap((movement) => {
-    const count = totals[movement.id];
-    return count === undefined ? [] : [{ movement, count }];
-  });
-  return (
-    <ActivitySummary
-      title="Session summary"
-      subtitle={`Practice · ${discipline}`}
-      results={results}
-      details={
-        <>
-          <time className="mt-4 block" dateTime={date.toISOString()}>{date.toLocaleString()}</time>
-          <p className="tabular-nums">Duration: {Math.floor(seconds / 60)} min {seconds % 60} s</p>
-        </>
-      }
-    >
-      <Button onClick={onNewSession}>New session</Button>
-    </ActivitySummary>
   );
 }

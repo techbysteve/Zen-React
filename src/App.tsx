@@ -1,12 +1,12 @@
 import { lazy, Suspense, useState } from "react";
 import { Link, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { ConvexAuthProvider, useAuthActions } from "@convex-dev/auth/react";
-import { ConvexReactClient, useConvexAuth, useQuery } from "convex/react";
+import { ConvexReactClient, useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { AppShell, type Account } from "./components/AppShell";
 import { Button } from "./components/ui/button";
 import { about, dashboard, guidedSequences, individualLessonPath, learn, practice, practiceLevels, tutorials, userGuide } from "./navigation";
-import { usePracticeSession } from "./pages/Practice/session";
+import { usePracticeSession, type SavePractice } from "./pages/Practice/session";
 import Landing from "./pages/Landing/Landing";
 
 const LegacyStyles = lazy(() => import("./legacy/LegacyStyles"));
@@ -42,8 +42,14 @@ function ActivitySession({ accountId }: { accountId?: string }) {
   return <Outlet />;
 }
 
-function AppRoutes({ account, loading = false }: { account?: Account; loading?: boolean }) {
-  const practiceSession = usePracticeSession(account?.id);
+type AppRoutesProps = {
+  account?: Account;
+  loading?: boolean;
+  savePractice?: SavePractice;
+};
+
+function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
+  const practiceSession = usePracticeSession(account?.id, savePractice);
   return (
     <Suspense fallback={<p role="status" className="p-6">Loading Zen…</p>}>
       <Routes>
@@ -90,9 +96,11 @@ function AppRoutes({ account, loading = false }: { account?: Account; loading?: 
 function ConnectedApp() {
   const { isAuthenticated, isLoading } = useConvexAuth();
   const { signOut } = useAuthActions();
+  const savePractice = useMutation(api.practice.save);
   const user = useQuery(api.users.current, isAuthenticated ? {} : "skip");
   return (
     <AppRoutes
+      savePractice={savePractice}
       loading={isLoading || (isAuthenticated && user === undefined)}
       account={isAuthenticated && user ? { ...user, signOut } : undefined}
     />

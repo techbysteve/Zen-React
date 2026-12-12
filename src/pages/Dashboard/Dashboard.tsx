@@ -1,6 +1,11 @@
+import { usePaginatedQuery, useQuery } from "convex/react";
 import { Link } from "react-router-dom";
-import { RiArrowRightLine, RiBookOpenLine, RiTimerLine } from "react-icons/ri";
+import { RiArrowRightLine, RiBookOpenLine, RiArrowDownSLine, RiTimerLine } from "react-icons/ri";
+import { api } from "../../../convex/_generated/api";
 import { Button } from "../../components/ui/button";
+import { MovementResults, movementResults } from "../../movements/ActivitySummary";
+import { disciplines } from "../../movements/levels";
+import { SessionDetails } from "../Practice/SessionDetails";
 import { learn, practice } from "../../navigation";
 
 const activities = [
@@ -10,9 +15,72 @@ const activities = [
 
 export default function Dashboard() {
   return (
-    <section className="mx-auto max-w-4xl px-6 py-12 sm:py-16">
+    <section className="mx-auto max-w-5xl px-5 py-12 sm:py-16">
       <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Your Dashboard</h1>
-      <p className="mt-4 text-lg text-ink/80">No saved progress yet. Choose where to begin.</p>
+      <PracticeHistory />
+    </section>
+  );
+}
+
+const pageSize = 10;
+
+function PracticeHistory() {
+  const totals = useQuery(api.practice.totals);
+  const { results, status, loadMore } = usePaginatedQuery(api.practice.history, {}, { initialNumItems: pageSize });
+
+  if (status === "LoadingFirstPage" || !totals) {
+    return <p role="status" className="mt-6">Loading Practice history…</p>;
+  }
+  if (!results.length) return <EmptyDashboard />;
+
+  return (
+    <div className="mt-10 grid items-start gap-10 md:grid-cols-2">
+      <section>
+        <h2 className="text-2xl font-extrabold">Practice history</h2>
+        <p className="mt-2 text-ink/75">Select a session to see your results.</p>
+        <ol className="mt-5 divide-y divide-ink/15 border-y border-ink/15">
+          {results.map(({ sessionId, discipline, startedAt, durationMs, totals }) => (
+            <li key={sessionId}>
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4">
+                  <span>
+                    <span className="text-lg font-extrabold text-rust">{discipline}</span>
+                    <SessionDetails startedAt={startedAt} durationMs={durationMs} />
+                  </span>
+                  <RiArrowDownSLine aria-hidden size={24} className="shrink-0 group-open:rotate-180" />
+                </summary>
+                <MovementResults results={movementResults(totals, discipline)} />
+              </details>
+            </li>
+          ))}
+        </ol>
+        {status !== "Exhausted" && (
+          <Button className="mt-5" variant="outline" disabled={status === "LoadingMore"} onClick={() => loadMore(pageSize)}>
+            {status === "LoadingMore" ? "Loading…" : "Load older sessions"}
+          </Button>
+        )}
+      </section>
+      <section>
+        <h2 className="text-2xl font-extrabold">Practice totals</h2>
+        <p className="mt-2 text-ink/75">Across all saved sessions</p>
+        {disciplines.map((discipline) => {
+          const counts = movementResults(totals, discipline);
+          return counts.length > 0 && (
+            <section key={discipline} className="mt-6">
+              <h3 className="text-lg font-extrabold text-rust">{discipline}</h3>
+              <MovementResults results={counts} />
+            </section>
+          );
+        })}
+      </section>
+    </div>
+  );
+}
+
+function EmptyDashboard() {
+  return (
+    <>
+      <p className="mt-4 text-lg text-ink/80">No saved sessions yet. Finish a Practice session to see it here.</p>
       <div className="mt-8 grid gap-5 sm:grid-cols-2">
         {activities.map(({ path, label, description, icon: Icon }) => (
           <section key={path} className="flex flex-col items-start rounded-2xl bg-orange-50 p-7">
@@ -25,6 +93,6 @@ export default function Dashboard() {
           </section>
         ))}
       </div>
-    </section>
+    </>
   );
 }

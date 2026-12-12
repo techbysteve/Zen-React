@@ -2,6 +2,7 @@ import { useState } from "react";
 import { RiArrowRightLine } from "react-icons/ri";
 import { Button } from "../components/ui/button";
 import { movements, type Movement } from "./catalog";
+import { movementReference } from "./reference";
 import { difficulties, type Discipline } from "./levels";
 
 const levels = ["All levels", ...difficulties] as const;
@@ -49,7 +50,7 @@ export function MovementSelector({ discipline, onSelect }: MovementSelectorProps
             >
               <span className="block aspect-[4/3] rounded-2xl bg-orange-50 p-4 transition-colors group-hover:bg-orange-100">
                 <img
-                  src={movement.image}
+                  src={movementReference(movement).image}
                   alt=""
                   loading="lazy"
                   className="size-full object-contain mix-blend-multiply"
