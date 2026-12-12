@@ -1,0 +1,20 @@
+.legacy {
+  --font-family: "Manrope Variable", sans-serif;
+  --gradient-text: linear-gradient(90deg, black, black);
+  --gradient-bar: linear-gradient(103deg, #ffb770, #ff6060);
+  --color-bg: white;
+  --color-footer: black;
+  --color-text: #484848;
+  --color-subtext: black;
+  color: black;
+}
+
+.legacy .section__padding {
+  padding: clamp(2rem, 6vw, 6rem);
+}
+
+.legacy .gradient__text {
+  background: var(--gradient-text);
+  background-clip: text;
+  color: transparent;
+}
