@@ -32,8 +32,9 @@ function yogaPose<Id extends string>(
 
 export type JointAngle = {
   landmarks: readonly [number, number, number];
-  startAbove: number;
-  targetBelow: number;
+  low: number;
+  high: number;
+  direction: "increasing" | "decreasing";
 };
 
 function pilatesExercise<Id extends string>(
@@ -51,10 +52,6 @@ function pilatesExercise<Id extends string>(
 }
 
 // Keep IDs independent of the labels, asset keys and order of each sequence.
-export const rightCurl = pilatesExercise("pilates-right-curl", "Right Curl", "Beginner", {
-  landmarks: [12, 14, 16], startAbove: 160, targetBelow: 30,
-});
-
 export const movements = [
   yogaPose("yoga-chair", "Chair Pose", "chair", "Beginner", 0),
   yogaPose("yoga-cobra", "Cobra Pose", "cobra", "Beginner", 1),
@@ -74,36 +71,35 @@ export const movements = [
   yogaPose("yoga-gate", "Gate Pose", "gate", "Advanced", 3),
   yogaPose("yoga-half-moon", "Half Moon Pose", "half_moon", "Advanced", 4),
 
-  rightCurl,
+  pilatesExercise("pilates-right-curl", "Right Curl", "Beginner", {
+    landmarks: [12, 14, 16], low: 30, high: 160, direction: "decreasing",
+  }),
   pilatesExercise("pilates-left-curl", "Left Curl", "Beginner", {
-    landmarks: [11, 13, 15], startAbove: 160, targetBelow: 30,
+    landmarks: [11, 13, 15], low: 30, high: 160, direction: "decreasing",
   }),
   pilatesExercise("pilates-lateral-raise", "Lateral Raise", "Beginner", {
-    landmarks: [13, 11, 23], startAbove: 77, targetBelow: 10,
+    landmarks: [13, 11, 23], low: 10, high: 77, direction: "increasing",
   }),
 
   pilatesExercise("pilates-lunges", "Lunges", "Intermediate", {
-    landmarks: [23, 25, 27], startAbove: 175, targetBelow: 95,
+    landmarks: [23, 25, 27], low: 95, high: 175, direction: "decreasing",
   }),
   pilatesExercise("pilates-side-lunge", "Side Lunge", "Intermediate", {
-    landmarks: [23, 24, 26], startAbove: 110, targetBelow: 90,
+    landmarks: [23, 24, 26], low: 90, high: 110, direction: "increasing",
   }),
   pilatesExercise("pilates-squats", "Squats", "Intermediate", {
-    landmarks: [23, 25, 27], startAbove: 175, targetBelow: 89,
+    landmarks: [23, 25, 27], low: 89, high: 175, direction: "decreasing",
   }),
 
   pilatesExercise("pilates-tricep-kickback", "Tricep Kickback", "Advanced", {
-    landmarks: [11, 13, 15], startAbove: 172, targetBelow: 82,
+    landmarks: [11, 13, 15], low: 82, high: 172, direction: "increasing",
   }),
   pilatesExercise("pilates-plie-squat", "Plie Squat", "Advanced", {
-    landmarks: [23, 25, 27], startAbove: 177, targetBelow: 97,
+    landmarks: [23, 25, 27], low: 97, high: 177, direction: "decreasing",
   }),
 ] as const;
 
 export type Movement = (typeof movements)[number];
 export type MovementId = Movement["id"];
 export type YogaPose = Extract<Movement, { discipline: "Yoga" }>;
-
-export function hasIndividualLesson(movement: Movement) {
-  return movement.discipline === "Yoga" || movement.id === rightCurl.id;
-}
+export type PilatesExercise = Extract<Movement, { discipline: "Pilates" }>;

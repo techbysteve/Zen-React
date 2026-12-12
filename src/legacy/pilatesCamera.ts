@@ -4,10 +4,10 @@ import { Pose, POSE_CONNECTIONS, type Results } from "@mediapipe/pose";
 import { drawConnectors, drawLandmarks } from "@mediapipe/drawing_utils";
 import type { JointAngle } from "../movements/catalog";
 
-// Keep the legacy detector's landmark order and signed angle convention.
+// Legacy screens use a signed angle and always count from high to low.
 export function pilatesPosition(
   points: Results["poseWorldLandmarks"],
-  { landmarks: [first, joint, last], startAbove, targetBelow }: JointAngle,
+  { landmarks: [first, joint, last], low, high }: JointAngle,
 ) {
   const a = points?.[first];
   const b = points?.[joint];
@@ -17,8 +17,8 @@ export function pilatesPosition(
   const radians = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x);
   const degrees = (radians * 180) / Math.PI;
   const angle = degrees > 180 ? 360 - degrees : degrees;
-  if (angle > startAbove) return "start";
-  if (angle < targetBelow) return "target";
+  if (angle > high) return "start";
+  if (angle < low) return "target";
 }
 
 export function drawPilatesOverlay(context: CanvasRenderingContext2D, results: Results) {

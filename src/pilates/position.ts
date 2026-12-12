@@ -5,7 +5,7 @@ export type PilatesPosition = "start" | "moving" | "target";
 
 export function pilatesPosition(
   points: readonly Point[] | undefined,
-  { landmarks: [first, joint, last], startAbove, targetBelow }: JointAngle,
+  { landmarks: [first, joint, last], low, high, direction }: JointAngle,
 ): PilatesPosition | null {
   const a = points?.[first];
   const b = points?.[joint];
@@ -23,7 +23,13 @@ export function pilatesPosition(
   const dot = ax * cx + ay * cy;
   const angle = Math.atan2(Math.abs(cross), dot) * 180 / Math.PI;
   if (!Number.isFinite(angle)) return null;
-  if (angle > startAbove) return "start";
-  if (angle < targetBelow) return "target";
+  if (direction === "increasing") {
+    // Standing with the knee directly below the hip starts a Side Lunge at 90°.
+    if (angle <= low) return "start";
+    if (angle > high) return "target";
+  } else {
+    if (angle > high) return "start";
+    if (angle < low) return "target";
+  }
   return "moving";
 }

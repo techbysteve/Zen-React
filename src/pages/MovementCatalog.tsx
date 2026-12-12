@@ -3,7 +3,7 @@ import { generatePath, Link } from "react-router-dom";
 import { RiCameraLine, RiCloseLine } from "react-icons/ri";
 import { Button } from "../components/ui/button";
 import { cameraPath } from "../legacy/movements";
-import { disciplines, hasIndividualLesson, type Discipline, type Movement } from "../movements/catalog";
+import { disciplines, type Discipline, type Movement } from "../movements/catalog";
 import { MovementSelector } from "../movements/MovementSelector";
 import { individualLessonPath } from "../navigation";
 import { roundMs } from "../yoga/rounds";
@@ -52,8 +52,8 @@ type MovementDetailsProps = {
 };
 
 function cameraAction(mode: Mode, movement: Movement) {
-  const { id, name, discipline, difficulty } = movement;
-  if (mode === "Learn" && hasIndividualLesson(movement)) {
+  const { id, name, discipline } = movement;
+  if (mode === "Learn") {
     return {
       path: generatePath(individualLessonPath, { movementId: id }),
       description: discipline === "Yoga"
@@ -63,9 +63,7 @@ function cameraAction(mode: Mode, movement: Movement) {
   }
   return {
     path: cameraPath(mode, movement),
-    description: mode === "Learn"
-      ? `Join the ${difficulty} sequence at ${name}.`
-      : `Practice ${name} with live feedback.`,
+    description: `Practice ${name} with live feedback.`,
   };
 }
 
