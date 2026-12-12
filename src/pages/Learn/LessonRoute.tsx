@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { RiCheckboxCircleLine } from "react-icons/ri";
 import { Button } from "../../components/ui/button";
 import { movements, sequenceMovements, type Movement } from "../../movements/catalog";
-import { sequenceTargets } from "../../movements/levels";
+import { progressUnits, sequenceTargets } from "../../movements/levels";
 import { learn, type GuidedSequence } from "../../navigation";
 import PilatesLesson from "./PilatesLesson";
 import YogaLesson from "./YogaLesson";
@@ -56,7 +56,7 @@ function LessonSession({ steps, target }: { steps: Movement[]; target?: number }
 
 function LessonResults({ completed, guided }: { completed: Completion[]; guided: boolean }) {
   const { difficulty, discipline } = completed[0].movement;
-  const unit = discipline === "Yoga" ? "round" : "repetition";
+  const unit = progressUnits[discipline];
   return (
     <section className="mx-auto max-w-lg px-5 py-16 text-center">
       <RiCheckboxCircleLine aria-hidden size={56} className="mx-auto text-emerald-700" />

@@ -3,6 +3,7 @@ import { RiArrowLeftLine } from "react-icons/ri";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
 import { Button } from "../../components/ui/button";
 import type { Movement } from "../../movements/catalog";
+import { progressUnits } from "../../movements/levels";
 import { learn } from "../../navigation";
 
 export type LessonControls = {
@@ -31,7 +32,7 @@ export function LessonView({
   // A reload or history traversal can retain the catalog link’s state.
   const [started, setStarted] = useState(navigation === "PUSH" && state?.openCamera === true);
   const { discipline, difficulty, name, image, instructions } = movement;
-  const unit = discipline === "Yoga" ? "round" : "repetition";
+  const unit = progressUnits[discipline];
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8">

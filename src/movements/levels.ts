@@ -4,3 +4,4 @@ export type Discipline = (typeof disciplines)[number];
 export type Difficulty = (typeof difficulties)[number];
 
 export const sequenceTargets = { Yoga: 6, Pilates: 12 } as const;
+export const progressUnits = { Yoga: "round", Pilates: "repetition" } as const;
