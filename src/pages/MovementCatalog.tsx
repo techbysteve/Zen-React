@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { RiCameraLine, RiCloseLine } from "react-icons/ri";
 import { Button } from "../components/ui/button";
 import { cameraPath } from "../legacy/movements";
-import { chairPose, disciplines, type Discipline, type Movement } from "../movements/catalog";
+import { chairPose, disciplines, rightCurl, type Discipline, type Movement } from "../movements/catalog";
 import { MovementSelector } from "../movements/MovementSelector";
-import { chairLessonPath } from "../navigation";
+import { chairLessonPath, rightCurlLessonPath } from "../navigation";
 import { roundMs } from "../yoga/rounds";
 
 type Mode = "Learn" | "Practice";
@@ -51,9 +51,23 @@ type MovementDetailsProps = {
   onClose: () => void;
 };
 
+const individualLessons: Partial<Record<Movement["id"], { path: string; description: string }>> = {
+  [chairPose.id]: {
+    path: chairLessonPath,
+    description: `Hold ${chairPose.name} for ${roundMs / 1000} seconds to earn a round, then finish when you’re ready.`,
+  },
+  [rightCurl.id]: {
+    path: rightCurlLessonPath,
+    description: "Complete one repetition, then finish when you’re ready.",
+  },
+};
+
 function MovementDetails({ movement, mode, onClose }: MovementDetailsProps) {
   const { discipline, difficulty, name, instructions, image } = movement;
-  const individual = mode === "Learn" && movement.id === chairPose.id;
+  const lesson = mode === "Learn" ? individualLessons[movement.id] : undefined;
+  const description = mode === "Learn"
+    ? lesson?.description ?? `Join the ${difficulty} sequence at ${name}.`
+    : `Practice ${name} with live feedback.`;
 
   return (
     <dialog
@@ -81,15 +95,9 @@ function MovementDetails({ movement, mode, onClose }: MovementDetailsProps) {
         </div>
       </div>
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 p-5 sm:px-8">
-        <p className="text-sm text-ink/75">
-          {individual
-            ? `Hold ${name} for ${roundMs / 1000} seconds to earn a round, then finish when you’re ready.`
-            : mode === "Learn"
-              ? `Join the ${difficulty} sequence at ${name}.`
-              : `Practice ${name} with live feedback.`}
-        </p>
+        <p className="text-sm text-ink/75">{description}</p>
         <Button asChild>
-          <Link to={individual ? chairLessonPath : cameraPath(mode, movement)} state={{ openCamera: true }}>
+          <Link to={lesson?.path ?? cameraPath(mode, movement)} state={{ openCamera: true }}>
             <RiCameraLine aria-hidden size={18} /> Open camera
           </Link>
         </Button>
