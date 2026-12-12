@@ -28,7 +28,7 @@ const cues = {
     ready: "Step forward and bend both knees into a lunge.",
   },
   "pilates-side-lunge": {
-    untracked: "Keep both hips and your right knee in view.",
+    untracked: "Keep both hips, both knees, and your left ankle in view.",
     waiting: "Stand tall with your feet together.",
     ready: "Step out to the left and bend your left knee, keeping your right leg straight.",
   },
@@ -52,6 +52,8 @@ const cues = {
 export default function PilatesLesson({ exercise }: { exercise: PilatesExercise }) {
   const [progress, setProgress] = useState(initialProgress);
   const messages = cues[exercise.id];
+  const { phase, repetitions } = progress;
+  const counted = phase === "counted";
 
   const loadDetector = useCallback(async (signal: AbortSignal) => {
     const { loadPilatesDetector } = await import("../../pilates/detector");
@@ -66,9 +68,9 @@ export default function PilatesLesson({ exercise }: { exercise: PilatesExercise 
   return (
     <IndividualLesson
       movement={exercise}
-      count={progress.repetitions}
-      positive={progress.phase === "counted"}
-      feedback={progress.phase === "counted" ? `Repetition counted! ${messages.waiting}` : messages[progress.phase]}
+      count={repetitions}
+      positive={counted}
+      feedback={counted ? `Repetition counted! ${messages.waiting}` : messages[phase]}
     >
       <CameraView loadDetector={loadDetector} onFrame={onFrame} />
     </IndividualLesson>

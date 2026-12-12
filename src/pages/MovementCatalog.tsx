@@ -98,11 +98,20 @@ function MovementDetails({ movement, mode, onClose }: MovementDetailsProps) {
       </div>
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 p-5 sm:px-8">
         <p className="text-sm text-ink/75">{description}</p>
-        <Button asChild>
-          <Link to={path} state={{ openCamera: true }}>
-            <RiCameraLine aria-hidden size={18} /> Open camera
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild>
+            <Link to={path} state={{ openCamera: true }}>
+              <RiCameraLine aria-hidden size={18} /> Open camera
+            </Link>
+          </Button>
+          {mode === "Learn" && discipline === "Pilates" && (
+            <Button asChild variant="outline">
+              <Link to={cameraPath(mode, movement)}>
+                <RiCameraLine aria-hidden size={18} /> Join {difficulty} sequence
+              </Link>
+            </Button>
+          )}
+        </div>
       </footer>
     </dialog>
   );
