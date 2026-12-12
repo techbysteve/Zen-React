@@ -51,30 +51,23 @@ type MovementDetailsProps = {
   onClose: () => void;
 };
 
-function cameraDestination(mode: Mode, movement: Movement) {
-  if (mode === "Learn" && movement.id === chairPose.id) {
-    return {
-      path: chairLessonPath,
-      description: `Hold ${movement.name} for ${roundMs / 1000} seconds to earn a round, then finish when you’re ready.`,
-    };
-  }
-  if (mode === "Learn" && movement.id === rightCurl.id) {
-    return {
-      path: rightCurlLessonPath,
-      description: "Complete one repetition, then finish when you’re ready.",
-    };
-  }
-  return {
-    path: cameraPath(mode, movement),
-    description: mode === "Learn"
-      ? `Join the ${movement.difficulty} sequence at ${movement.name}.`
-      : `Practice ${movement.name} with live feedback.`,
-  };
-}
+const individualLessons: Partial<Record<Movement["id"], { path: string; description: string }>> = {
+  [chairPose.id]: {
+    path: chairLessonPath,
+    description: `Hold ${chairPose.name} for ${roundMs / 1000} seconds to earn a round, then finish when you’re ready.`,
+  },
+  [rightCurl.id]: {
+    path: rightCurlLessonPath,
+    description: "Complete one repetition, then finish when you’re ready.",
+  },
+};
 
 function MovementDetails({ movement, mode, onClose }: MovementDetailsProps) {
   const { discipline, difficulty, name, instructions, image } = movement;
-  const { path, description } = cameraDestination(mode, movement);
+  const lesson = mode === "Learn" ? individualLessons[movement.id] : undefined;
+  const description = mode === "Learn"
+    ? lesson?.description ?? `Join the ${difficulty} sequence at ${name}.`
+    : `Practice ${name} with live feedback.`;
 
   return (
     <dialog
@@ -104,7 +97,7 @@ function MovementDetails({ movement, mode, onClose }: MovementDetailsProps) {
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 p-5 sm:px-8">
         <p className="text-sm text-ink/75">{description}</p>
         <Button asChild>
-          <Link to={path} state={{ openCamera: true }}>
+          <Link to={lesson?.path ?? cameraPath(mode, movement)} state={{ openCamera: true }}>
             <RiCameraLine aria-hidden size={18} /> Open camera
           </Link>
         </Button>

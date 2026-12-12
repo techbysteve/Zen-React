@@ -2,7 +2,24 @@ import { useEffect, type RefObject } from "react";
 import type Webcam from "react-webcam";
 import { Pose, POSE_CONNECTIONS, type Results } from "@mediapipe/pose";
 import { drawConnectors, drawLandmarks } from "@mediapipe/drawing_utils";
-export { pilatesPosition } from "../pilates/position";
+import type { JointAngle } from "../movements/catalog";
+
+// Keep the legacy detector's landmark order and signed angle convention.
+export function pilatesPosition(
+  points: Results["poseWorldLandmarks"],
+  { landmarks: [first, joint, last], startAbove, targetBelow }: JointAngle,
+) {
+  const a = points?.[first];
+  const b = points?.[joint];
+  const c = points?.[last];
+  if (!a || !b || !c) return;
+
+  const radians = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x);
+  const degrees = (radians * 180) / Math.PI;
+  const angle = degrees > 180 ? 360 - degrees : degrees;
+  if (angle > startAbove) return "start";
+  if (angle < targetBelow) return "target";
+}
 
 export function drawPilatesOverlay(context: CanvasRenderingContext2D, results: Results) {
   drawConnectors(context, results.poseLandmarks, POSE_CONNECTIONS, {
