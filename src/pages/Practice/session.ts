@@ -70,8 +70,12 @@ export function usePracticeSession(accountId?: string, savePractice?: SavePracti
     const { sessionId, startedAt, movement, totals } = session;
     const durationMs = Math.max(0, Date.now() - startedAt);
     const summary = { sessionId, startedAt, durationMs, discipline: movement.discipline, totals };
+    if (!session.startedSignedIn) {
+      setSession(undefined);
+      return summary;
+    }
     setSession({ ...session, summary });
-    if (session.startedSignedIn) void save(summary);
+    void save(summary);
   }
 
   function retry() {

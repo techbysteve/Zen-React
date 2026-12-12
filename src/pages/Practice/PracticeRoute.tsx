@@ -5,9 +5,10 @@ import { LiveMovement } from "../../camera/LiveMovement";
 import { Button } from "../../components/ui/button";
 import { ActivitySummary, resultsForDiscipline } from "../../movements/ActivitySummary";
 import { movements, sequenceMovements, type Movement } from "../../movements/catalog";
+import { keepGuestResult } from "../../movements/guestResult";
 import { difficulties, type Difficulty, type Discipline } from "../../movements/levels";
 import type { SaveStatus } from "../../movements/saveProgress";
-import { dashboard, practice } from "../../navigation";
+import { dashboard, guestResultPath, practice } from "../../navigation";
 import MovementCatalog from "../MovementCatalog";
 import { SessionDetails } from "./SessionDetails";
 import type { usePracticeSession } from "./session";
@@ -62,12 +63,20 @@ export default function PracticeRoute({ level, session, start, select, earn, fin
     );
   }
 
+  function finishSession() {
+    const guestSummary = finish();
+    if (guestSummary) {
+      keepGuestResult({ summary: guestSummary });
+      navigate(guestResultPath, { replace: true });
+    }
+  }
+
   return (
     <LiveMovement
       movement={movement}
       count={totals[movement.id]}
       onEarn={earn}
-      headerAction={<Button onClick={finish}>Finish session</Button>}
+      headerAction={<Button onClick={finishSession}>Finish session</Button>}
       startAction={!tracking && (
         <Button variant="accent" disabled={!online} onClick={() => setTracking(true)}>
           {online ? "Resume session" : "Connect to the internet to resume"}

@@ -1,11 +1,12 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { ConvexAuthProvider, useAuthActions } from "@convex-dev/auth/react";
 import { ConvexReactClient, useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { AppShell, type Account } from "./components/AppShell";
 import { Button } from "./components/ui/button";
-import { about, dashboard, guidedSequences, individualLessonPath, learn, practice, practiceLevels, tutorials, userGuide } from "./navigation";
+import { discardGuestResult, readGuestResult } from "./movements/guestResult";
+import { about, dashboard, guestResultPath, guidedSequences, individualLessonPath, learn, practice, practiceLevels, tutorials, userGuide } from "./navigation";
 import { usePracticeSession, type SavePractice } from "./pages/Practice/session";
 import Landing from "./pages/Landing/Landing";
 
@@ -17,6 +18,7 @@ const PracticeRoute = lazy(() => import("./pages/Practice/PracticeRoute"));
 const MovementCatalog = lazy(() => import("./pages/MovementCatalog"));
 const UserGuide = lazy(() => import("./pages/UserGuide/UserGuide"));
 const AccountPage = lazy(() => import("./pages/Account/AccountPage"));
+const GuestResultPage = lazy(() => import("./pages/GuestResultPage"));
 const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard"));
 const FourOhFour = lazy(() => import("./pages/FourOhFour/FourOhFour"));
 
@@ -37,9 +39,28 @@ function Unavailable() {
 // signed-in person uses it, leave the activity when that account goes away.
 function ActivitySession({ accountId }: { accountId?: string }) {
   const [owner, setOwner] = useState(accountId);
+  useEffect(() => discardGuestResult(), []);
   if (owner && owner !== accountId) return <Navigate to="/" replace />;
   if (!owner && accountId) setOwner(accountId);
   return <Outlet />;
+}
+
+function AccountRoutes({ account }: { account?: Account }) {
+  const [result] = useState(readGuestResult);
+  if (account) return <Navigate to={result ? guestResultPath : dashboard.path} replace />;
+  return (
+    <>
+      {result && (
+        <p className="mx-auto mt-6 max-w-md px-6 text-center">
+          Your result is waiting in this tab. Signing in won’t save it.{" "}
+          <Link className="font-bold text-rust underline underline-offset-4" to={guestResultPath} replace>
+            Back to result
+          </Link>
+        </p>
+      )}
+      <Outlet />
+    </>
+  );
 }
 
 type AppRoutesProps = {
@@ -61,6 +82,7 @@ function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
           <Route path={tutorials.path} element={<Tutorials />} />
           <Route path={userGuide.path} element={<UserGuide />} />
           <Route path={learn.path} element={<MovementCatalog />} />
+          <Route path={guestResultPath} element={loading ? loadingAccount : <GuestResultPage account={account} />} />
           <Route element={<ActivitySession accountId={account?.id} />}>
             <Route element={loading ? loadingAccount : <Outlet />}>
               <Route path={individualLessonPath} element={<LessonRoute accountId={account?.id} />} />
@@ -79,7 +101,7 @@ function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
             <Route path="*" element={<FourOhFour />} />
           </Route>
           <Route element={client ? <Outlet /> : <Unavailable />}>
-            <Route element={account ? <Navigate to={dashboard.path} replace /> : <Outlet />}>
+            <Route element={<AccountRoutes account={account} />}>
               <Route path="login" element={<AccountPage mode="login" />} />
               <Route path="signup" element={<AccountPage mode="signup" />} />
               <Route path="forgot-password" element={<AccountPage mode="forgot" />} />

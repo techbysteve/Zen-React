@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useConvexConnectionState, useMutation } from "convex/react";
-import type { FunctionArgs } from "convex/server";
-import { Link, Navigate, useLocation, useNavigationType, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useNavigationType, useParams } from "react-router-dom";
 import { RiArrowLeftLine } from "react-icons/ri";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -9,9 +8,10 @@ import { LiveMovement } from "../../camera/LiveMovement";
 import { Button } from "../../components/ui/button";
 import { ActivitySummary } from "../../movements/ActivitySummary";
 import { movements, sequenceMovements, type Movement } from "../../movements/catalog";
+import { keepGuestResult, type LessonCompletion } from "../../movements/guestResult";
 import { sequenceTargets } from "../../movements/levels";
 import { saveProgress, type SaveStatus } from "../../movements/saveProgress";
-import { learn, learnHistoryPath, type GuidedSequence } from "../../navigation";
+import { guestResultPath, learn, learnHistoryPath, type GuidedSequence } from "../../navigation";
 
 type LessonProps = { accountId?: Id<"users">; sequence?: GuidedSequence };
 
@@ -97,6 +97,21 @@ function LessonSession({ accountId, steps, target }: LessonSessionProps) {
 type ResultsProps = { owner?: Id<"users">; completed: Completion[]; guided: boolean };
 
 function LessonResults({ owner, completed, guided }: ResultsProps) {
+  const navigate = useNavigate();
+  const [completion] = useState<LessonCompletion>(() => ({
+    completionId: crypto.randomUUID(),
+    completedAt: completed[completed.length - 1].completedAt.getTime(),
+    kind: guided ? "guided" : "individual",
+    results: completed.map(({ movement, count }) => ({ movementId: movement.id, count })),
+  }));
+
+  useEffect(() => {
+    if (owner) return;
+    keepGuestResult({ completion, stepTimes: completed.map(step => step.completedAt.getTime()) });
+    navigate(guestResultPath, { replace: true });
+  }, [owner, completed, completion, navigate]);
+
+  if (!owner) return null;
   const { difficulty, discipline } = completed[0].movement;
   return (
     <ActivitySummary
@@ -104,31 +119,20 @@ function LessonResults({ owner, completed, guided }: ResultsProps) {
       subtitle={`Learn · ${discipline} · ${difficulty}`}
       results={completed}
     >
-      {owner
-        ? <SaveCompletion owner={owner} completed={completed} guided={guided} />
-        : <Button asChild><Link to={learn.path}>Back to Learn</Link></Button>}
+      <SaveCompletion owner={owner} completion={completion} />
     </ActivitySummary>
   );
 }
 
-function SaveCompletion({ owner, completed, guided }: Required<ResultsProps>) {
+function SaveCompletion({ owner, completion }: { owner: Id<"users">; completion: LessonCompletion }) {
   const save = useMutation(api.learn.save);
   const { isWebSocketConnected } = useConvexConnectionState();
-  const [submission] = useState<FunctionArgs<typeof api.learn.save>>(() => ({
-    expectedUserId: owner,
-    completion: {
-      completionId: crypto.randomUUID(),
-      completedAt: completed[completed.length - 1].completedAt.getTime(),
-      kind: guided ? "guided" : "individual",
-      results: completed.map(({ movement, count }) => ({ movementId: movement.id, count })),
-    },
-  }));
   const [status, setStatus] = useState<SaveStatus>("saving");
 
   useEffect(() => {
     if (status !== "saving") return;
-    void saveProgress(() => save(submission)).then(setStatus);
-  }, [save, submission, status]);
+    void saveProgress(() => save({ expectedUserId: owner, completion })).then(setStatus);
+  }, [save, owner, completion, status]);
 
   if (status === "saving") {
     return (

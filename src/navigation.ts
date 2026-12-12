@@ -3,6 +3,7 @@ import { difficulties, disciplines } from "./movements/levels";
 export const learn = { label: "Learn", path: "/selection-learn" };
 export const individualLessonPath = "/learn/:movementId";
 export const practice = { label: "Practice", path: "/selection-practice" };
+export const guestResultPath = "/guest-result";
 export const dashboard = { label: "Dashboard", path: "/dashboard" };
 export const learnHistoryPath = `${dashboard.path}?view=learn`;
 export const tutorials = { label: "Tutorials", path: "/tutorials" };
