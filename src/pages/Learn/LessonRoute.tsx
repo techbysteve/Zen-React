@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigationType, useParams } from "react-router-dom";
-import { RiArrowLeftLine, RiCheckboxCircleLine } from "react-icons/ri";
+import { RiArrowLeftLine } from "react-icons/ri";
 import { LiveMovement } from "../../camera/LiveMovement";
 import { Button } from "../../components/ui/button";
+import { ActivitySummary } from "../../movements/ActivitySummary";
 import { movements, sequenceMovements, type Movement } from "../../movements/catalog";
-import { progressUnits, sequenceTargets } from "../../movements/levels";
+import { sequenceTargets } from "../../movements/levels";
 import { learn, type GuidedSequence } from "../../navigation";
 
 export default function LessonRoute({ sequence }: { sequence?: GuidedSequence }) {
@@ -83,28 +84,13 @@ function LessonSession({ steps, target }: { steps: Movement[]; target?: number }
 
 function LessonResults({ completed, guided }: { completed: Completion[]; guided: boolean }) {
   const { difficulty, discipline } = completed[0].movement;
-  const unit = progressUnits[discipline];
   return (
-    <section className="mx-auto max-w-lg px-5 py-16 text-center">
-      <RiCheckboxCircleLine aria-hidden size={56} className="mx-auto text-emerald-700" />
-      <h1 className="mt-4 text-3xl font-extrabold" tabIndex={-1} ref={(title) => title?.focus()}>
-        {guided ? "Guided sequence complete" : "Lesson complete"}
-      </h1>
-      <p className="mt-2 font-bold text-rust">Learn · {discipline} · {difficulty}</p>
-      <ol className="my-6 divide-y divide-ink/10 rounded-2xl bg-orange-50 px-5 text-left">
-        {completed.map(({ movement, count, completedAt }) => (
-          <li key={movement.id} className="py-4">
-            <div className="flex justify-between gap-3">
-              <span className="font-extrabold">{movement.name}</span>
-              <span className="shrink-0">{count} {unit}{count === 1 ? "" : "s"}</span>
-            </div>
-            <time className="text-sm text-ink/75" dateTime={completedAt.toISOString()}>
-              {completedAt.toLocaleString()}
-            </time>
-          </li>
-        ))}
-      </ol>
+    <ActivitySummary
+      title={guided ? "Guided sequence complete" : "Lesson complete"}
+      subtitle={`Learn · ${discipline} · ${difficulty}`}
+      results={completed}
+    >
       <Button asChild><Link to={learn.path}>Back to Learn</Link></Button>
-    </section>
+    </ActivitySummary>
   );
 }

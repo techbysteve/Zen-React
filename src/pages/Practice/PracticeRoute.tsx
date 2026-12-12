@@ -1,10 +1,10 @@
 import { useState, useSyncExternalStore } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { RiCheckboxCircleLine } from "react-icons/ri";
 import { LiveMovement } from "../../camera/LiveMovement";
 import { Button } from "../../components/ui/button";
+import { ActivitySummary } from "../../movements/ActivitySummary";
 import { movements, sequenceMovements, type Movement } from "../../movements/catalog";
-import { difficulties, progressUnits, type Difficulty, type Discipline } from "../../movements/levels";
+import { difficulties, type Difficulty, type Discipline } from "../../movements/levels";
 import { practice } from "../../navigation";
 import MovementCatalog from "../MovementCatalog";
 import type { PracticeSession, usePracticeSession } from "./session";
@@ -103,30 +103,24 @@ type SessionSummaryProps = {
 };
 
 function SessionSummary({ discipline, date, durationMs, totals, onNewSession }: SessionSummaryProps) {
-  const unit = progressUnits[discipline];
   const seconds = Math.max(0, Math.floor(durationMs / 1000));
+  const results = movements.flatMap((movement) => {
+    const count = totals[movement.id];
+    return count === undefined ? [] : [{ movement, count }];
+  });
   return (
-    <section className="mx-auto max-w-lg px-5 py-12 text-center">
-      <RiCheckboxCircleLine aria-hidden size={56} className="mx-auto text-emerald-700" />
-      <h1 className="mt-4 text-3xl font-extrabold" tabIndex={-1} ref={(title) => title?.focus()}>
-        Session summary
-      </h1>
-      <p className="mt-2 font-bold text-rust">Practice · {discipline}</p>
-      <time className="mt-4 block" dateTime={date.toISOString()}>{date.toLocaleString()}</time>
-      <p className="tabular-nums">Duration: {Math.floor(seconds / 60)} min {seconds % 60} s</p>
-      <dl className="my-6 divide-y divide-ink/10 rounded-2xl bg-orange-50 px-5 text-left">
-        {movements.map(({ id, name }) => {
-          const count = totals[id];
-          if (count === undefined) return null;
-          return (
-            <div key={id} className="flex justify-between gap-3 py-4">
-              <dt className="font-extrabold">{name}</dt>
-              <dd className="shrink-0">{count} {unit}{count === 1 ? "" : "s"}</dd>
-            </div>
-          );
-        })}
-      </dl>
+    <ActivitySummary
+      title="Session summary"
+      subtitle={`Practice · ${discipline}`}
+      results={results}
+      details={
+        <>
+          <time className="mt-4 block" dateTime={date.toISOString()}>{date.toLocaleString()}</time>
+          <p className="tabular-nums">Duration: {Math.floor(seconds / 60)} min {seconds % 60} s</p>
+        </>
+      }
+    >
       <Button onClick={onNewSession}>New session</Button>
-    </section>
+    </ActivitySummary>
   );
 }
