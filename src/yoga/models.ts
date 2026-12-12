@@ -10,6 +10,6 @@ export function createMoveNet() {
 
 export function loadYogaClassifier(difficulty: Difficulty) {
   return loadLayersModel(
-    `https://raw.githubusercontent.com/Maverick-2000/Zen-Movenet/master/${difficulty}/model/model.json`,
+    `https://raw.githubusercontent.com/techbysteve/Zen-Movenet/master/${difficulty}/model/model.json`,
   );
 }

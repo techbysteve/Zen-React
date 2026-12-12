@@ -3,7 +3,7 @@
     
   </a>
   <p align="center">
-   <img width="150" height="150" src="https://raw.githubusercontent.com/Maverick-2000/Zen-React/master/public/logo512.png" alt="Logo">
+   <img width="150" height="150" src="https://raw.githubusercontent.com/techbysteve/Zen-React/master/public/logo512.png" alt="Logo">
   </p>
   <h1 align="center"><b>Zen Yoga and Pilates</b></h1>
   <p align="center">
@@ -15,7 +15,7 @@
     <a href="https://youtu.be/HMg_S0wZCpE"><strong>Check out the Demo</strong></a>
     <br />
     <br />
-    <b>Download the <a href="https://github.com/Maverick-2000/Zen-React/releases">App</a> for Android</b>
+    <b>Download the <a href="https://github.com/techbysteve/Zen-React/releases">App</a> for Android</b>
    
     
     
