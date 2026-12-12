@@ -3,6 +3,7 @@ import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { SessionShell, PrivateRoute } from "./legacy/Session";
 import { Button } from "./components/ui/button";
+import { about, tutorials, userGuide } from "./navigation";
 import Landing from "./pages/Landing/Landing";
 
 const LegacyStyles = lazy(() => import("./legacy/LegacyStyles"));
@@ -56,10 +57,10 @@ export default function App() {
         <Routes>
           <Route element={<SessionShell />}>
             <Route index element={<Landing />} />
-            <Route path="about" element={<About />} />
-            <Route path="aboutus" element={<Navigate to="/about" replace />} />
-            <Route path="tutorials" element={<Tutorials />} />
-            <Route path="instructions" element={<UserGuide />} />
+            <Route path={about.path} element={<About />} />
+            <Route path="aboutus" element={<Navigate to={about.path} replace />} />
+            <Route path={tutorials.path} element={<Tutorials />} />
+            <Route path={userGuide.path} element={<UserGuide />} />
             <Route element={<LegacyStyles />}>
               <Route path="*" element={<FourOhFour />} />
             </Route>
