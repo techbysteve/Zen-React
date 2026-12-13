@@ -138,7 +138,10 @@ export function CameraView<Target, Result>({ target, loadDetector, onFrame }: Ca
     window.addEventListener("pagehide", () => fail("camera"), { signal });
     void start();
     return () => {
-      if (!signal.aborted) stop();
+      if (signal.aborted) return;
+      // Practice can pause the camera while keeping the tracker mounted.
+      interrupt();
+      stop();
     };
   }, [loadDetector, attempt]);
 

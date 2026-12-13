@@ -78,7 +78,6 @@ export default function PracticeRoute({ loading, level, session, start, select, 
 
   return (
     <LiveMovement
-      key={tracking ? "active" : "paused"}
       movement={movement}
       count={totals[movement.id]}
       onEarn={earn}

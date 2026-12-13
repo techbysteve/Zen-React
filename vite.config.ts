@@ -16,7 +16,8 @@ export default defineConfig({
       filename: "service-worker.js",
       injectRegister: "inline",
       workbox: {
-        skipWaiting: true,
+        // Open tabs still need their build's lazy routes until they close.
+        skipWaiting: false,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
         inlineWorkboxRuntime: true,

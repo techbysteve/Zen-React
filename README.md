@@ -64,7 +64,7 @@ Bun and Vite replace Yarn and Create React App. Use `bun add` to change dependen
 
 Deploy `dist/` at the site root over HTTPS. Serve existing files first, including `/manifest.json`, the icons, `/.well-known/assetlinks.json` and `/service-worker.js`. Fall back to `/index.html` for application routes so React Router handles direct links and refreshes. The Vercel configuration revalidates the worker and caches fingerprinted assets.
 
-The production build registers a Workbox worker at the original Create React App URL. It replaces the previous worker and removes obsolete precache entries. The next navigation or launch uses the updated shell without forcing a reload during a session. Use `bun run preview` on localhost to check installation and updates. The development server does not register a worker.
+The production build registers a Workbox worker at the original Create React App URL. Updates download in the background. Once all Zen tabs and app windows close, the new worker takes over and removes obsolete precache entries. This keeps open sessions on the same build. Use `bun run preview` on localhost to check installation and updates. The development server does not register a worker.
 
 Only the static shell, icons, manifest and selected build assets are precached. Account data, authentication responses, camera footage and detection models stay out of that cache. Practice requires internet access. Losing connectivity pauses tracking and releases the camera. Reconnect and select “Resume session” to continue with your completed counts, or finish the session. Zen does not queue offline saves.
 
