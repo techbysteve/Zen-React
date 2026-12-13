@@ -1,14 +1,9 @@
-import type { PilatesImages } from "../pilatesposedata/PilatesImages";
-import type { YogaImages } from "../yogaposedata/YogaImages";
 import type { Difficulty, Discipline } from "./levels";
 
-type PoseKey = Exclude<keyof typeof YogaImages, "no_pose">;
-type ExerciseName = Exclude<keyof typeof PilatesImages, "No Pose">;
-
-function yogaPose<Id extends string>(
+function yogaPose<Id extends string, Key extends string>(
   id: Id,
   name: string,
-  key: PoseKey,
+  key: Key,
   difficulty: Difficulty,
   classIndex: number,
 ) {
@@ -35,9 +30,9 @@ const leftShoulder = [13, 11, 23] as const;
 const leftKnee = [23, 25, 27] as const;
 const rightHip = [23, 24, 26] as const;
 
-function pilatesExercise<Id extends string>(
+function pilatesExercise<Id extends string, Name extends string>(
   id: Id,
-  name: ExerciseName,
+  name: Name,
   difficulty: Difficulty,
   angle: JointAngle,
 ) {

@@ -6,7 +6,7 @@ import type { Movement } from "./catalog";
 
 export function movementReference(movement: Movement) {
   if (movement.discipline === "Yoga") {
-    return { image: YogaImages[movement.key], instructions: YogaInstructions[movement.key][0] };
+    return { image: YogaImages[movement.key], instructions: YogaInstructions[movement.key] };
   }
-  return { image: PilatesImages[movement.name], instructions: PilatesInstructions[movement.name][0] };
+  return { image: PilatesImages[movement.name], instructions: PilatesInstructions[movement.name] };
 }

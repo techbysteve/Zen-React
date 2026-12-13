@@ -15,22 +15,20 @@ import { usePracticeSession, type SavePractice } from "./pages/Practice/session"
 import Tutorials from "./pages/Tutorials/Tutorials";
 import UserGuide from "./pages/UserGuide/UserGuide";
 
-const LegacyStyles = lazy(() => import("./legacy/LegacyStyles"));
 const LessonRoute = lazy(() => import("./pages/Learn/LessonRoute"));
 const PracticeRoute = lazy(() => import("./pages/Practice/PracticeRoute"));
 const MovementCatalog = lazy(() => import("./pages/MovementCatalog"));
 const AccountPage = lazy(() => import("./pages/Account/AccountPage"));
 const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard"));
-const FourOhFour = lazy(() => import("./pages/FourOhFour/FourOhFour"));
 
 const convexUrl = import.meta.env.VITE_CONVEX_URL;
 const client = convexUrl ? new ConvexReactClient(convexUrl) : null;
 
-function Unavailable() {
+function Unavailable({ title, children }: { title: string; children: string }) {
   return (
     <section className="mx-auto max-w-xl px-6 py-20 text-center">
-      <h1 className="text-3xl font-bold">Sign-in is unavailable</h1>
-      <p className="my-6">You can still use Tutorials, Learn and Practice as a guest.</p>
+      <h1 className="text-3xl font-bold">{title}</h1>
+      <p className="my-6">{children}</p>
       <Button asChild><Link to="/">Back to Zen</Link></Button>
     </section>
   );
@@ -94,10 +92,16 @@ function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
             <Route key={level.path} path={level.path} element={<PracticeRoute {...practiceSession} loading={loading} level={level} />} />
           ))}
         </Route>
-        <Route element={<LegacyStyles />}>
-          <Route path="*" element={<FourOhFour />} />
-        </Route>
-        <Route element={client ? <Outlet /> : <Unavailable />}>
+        <Route path="*" element={
+          <Unavailable title="404 · Page not found">
+            The link may be out of date or the address may be incorrect.
+          </Unavailable>
+        } />
+        <Route element={client ? <Outlet /> : (
+          <Unavailable title="Sign-in is unavailable">
+            You can still use Tutorials, Learn and Practice as a guest.
+          </Unavailable>
+        )}>
           <Route element={<AccountRoutes account={account} />}>
             <Route path="login" element={<AccountPage mode="login" />} />
             <Route path="signup" element={<AccountPage mode="signup" />} />

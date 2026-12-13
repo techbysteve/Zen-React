@@ -1,7 +1,7 @@
 import type { Keypoint } from "@tensorflow-models/pose-detection";
 import { tidy, type LayersModel } from "@tensorflow/tfjs";
 import type { Difficulty } from "../movements/levels";
-import { landmarks_to_embedding } from "../tflib/FeatureVectorExtractor";
+import { yogaEmbedding } from "./embedding";
 import { createMoveNet, loadYogaClassifier } from "./models";
 
 export type YogaFeedback = "holding" | "almost" | "adjust";
@@ -13,7 +13,7 @@ function classify(points: Keypoint[], classifier: LayersModel, classIndex: numbe
 
   const confidence = tidy(() => {
     // Keep all 17 points in MoveNet order, including low-confidence ones.
-    const input = landmarks_to_embedding(points.map(({ x, y }) => [x, y]));
+    const input = yogaEmbedding(points);
     const scores = classifier.predict(input);
     if (Array.isArray(scores) || scores.size !== 6) {
       throw new Error("Unexpected Yoga classifier outputs");
