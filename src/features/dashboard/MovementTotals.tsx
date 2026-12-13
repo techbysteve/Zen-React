@@ -6,7 +6,7 @@ import { progressUnits, type Discipline } from "../movements/levels";
 
 export function MovementTotals({ totals }: { totals: Record<string, number> }) {
   const [discipline, setDiscipline] = useState<Discipline>(() =>
-    resultsForDiscipline(totals, "Yoga").length ? "Yoga" : "Pilates"
+    resultsForDiscipline(totals, "Yoga").length ? "Yoga" : "Pilates",
   );
   const [expanded, setExpanded] = useState(false);
   const results = resultsForDiscipline(totals, discipline).sort((a, b) => b.count - a.count);
@@ -20,7 +20,10 @@ export function MovementTotals({ totals }: { totals: Record<string, number> }) {
       <DisciplineSwitch
         label="Movement totals by discipline"
         value={discipline}
-        onChange={(option) => { setDiscipline(option); setExpanded(false); }}
+        onChange={(option) => {
+          setDiscipline(option);
+          setExpanded(false);
+        }}
         className="mt-5 bg-ink/5"
         light
       />
@@ -30,23 +33,32 @@ export function MovementTotals({ totals }: { totals: Record<string, number> }) {
           <li key={movement.id}>
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
               <span className="font-bold">{movement.name}</span>
-              <span className="font-semibold text-ink/75 tabular-nums">{count} {unit}{count === 1 ? "" : "s"}</span>
+              <span className="font-semibold text-ink/75 tabular-nums">
+                {count} {unit}
+                {count === 1 ? "" : "s"}
+              </span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-ink/5">
               <div
                 className="movement-bar h-full rounded-full"
-                style={{
-                  "--bar-offset": `${(count / max - 1) * 100}%`,
-                  backgroundColor: disciplineColors[discipline],
-                } as CSSProperties}
+                style={
+                  {
+                    "--bar-offset": `${(count / max - 1) * 100}%`,
+                    backgroundColor: disciplineColors[discipline],
+                  } as CSSProperties
+                }
               />
             </div>
           </li>
         ))}
       </ol>
       {results.length > 5 && (
-        <button type="button" className="mt-4 min-h-11 cursor-pointer text-sm font-extrabold text-rust hover:underline"
-          aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        <button
+          type="button"
+          className="mt-4 min-h-11 cursor-pointer text-sm font-extrabold text-rust hover:underline"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
           {expanded ? "Show fewer" : `Show all ${results.length} ${discipline === "Yoga" ? "poses" : "exercises"}`}
         </button>
       )}

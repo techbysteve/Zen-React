@@ -93,8 +93,12 @@ function VideoPlayer({ tutorial, onClose }: { tutorial: Tutorial; onClose: () =>
       onClose={onClose}
     >
       <form method="dialog" className="mb-3 flex items-center justify-between gap-3">
-        <h2 id="video-title" className="text-xl font-extrabold">{tutorial.title}</h2>
-        <Button variant="outline">Close <RiCloseLine aria-hidden size={18} /></Button>
+        <h2 id="video-title" className="text-xl font-extrabold">
+          {tutorial.title}
+        </h2>
+        <Button variant="outline">
+          Close <RiCloseLine aria-hidden size={18} />
+        </Button>
       </form>
       <iframe
         title={tutorial.title}

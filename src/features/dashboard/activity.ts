@@ -3,7 +3,11 @@ import type { SessionSummary } from "../progress/results";
 export const disciplineColors = { Yoga: "#ed8052", Pilates: "#9981cf" };
 
 export const historyDate = new Intl.DateTimeFormat(undefined, {
-  day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
 });
 
 export function localDay(timestamp: number, offset = 0) {
@@ -13,9 +17,12 @@ export function localDay(timestamp: number, offset = 0) {
 
 export function activityForPeriod(sessions: SessionSummary[], start: number, days: number) {
   const daily = Array.from({ length: days }, (_, index) => ({
-    date: localDay(start, index), Yoga: 0, Pilates: 0, sessions: 0,
+    date: localDay(start, index),
+    Yoga: 0,
+    Pilates: 0,
+    sessions: 0,
   }));
-  const byDate = new Map(daily.map(day => [day.date, day]));
+  const byDate = new Map(daily.map((day) => [day.date, day]));
   const counts = { Yoga: 0, Pilates: 0 };
   let duration = 0;
   for (const { startedAt, discipline, durationMs } of sessions) {
@@ -27,7 +34,7 @@ export function activityForPeriod(sessions: SessionSummary[], start: number, day
     counts[discipline]++;
     duration += durationMs;
   }
-  return { daily, counts, duration, activeDays: daily.filter(day => day.sessions > 0).length };
+  return { daily, counts, duration, activeDays: daily.filter((day) => day.sessions > 0).length };
 }
 
 export function formatDuration(ms: number) {

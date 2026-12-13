@@ -1,6 +1,6 @@
 <p align="center">
   <a href="#">
-    
+
   </a>
   <p align="center">
    <img width="150" height="150" src="https://raw.githubusercontent.com/techbysteve/Zen-React/master/public/logo512.png" alt="Logo">
@@ -16,9 +16,7 @@
     <br />
     <br />
     <b>Download the <a href="https://github.com/techbysteve/Zen-React/releases">App</a> for Android</b>
-   
-    
-    
+
   </p>
 </p>
 Zen is a Computer Assisted Yoga and Pilates training system. Users are provided with immediate feedback on their posture, performance, and areas in which they can improve. This reduces the necessity of hiring a personal yoga or pilates trainer.
@@ -31,13 +29,10 @@ Yoga, an ancient Indian art, is gaining popularity nowadays since it not only pr
 
 # Features
 
-
-
 - **[Dashboard](#features)** - View saved progress for Yoga and Pilates.
 - **[Learn](#features)** - The Learn module can be used to learn new poses and exercises for yoga and pilates.
 - **[Practice](#features)** - The practice module can be utilised to perfect the poses and exercises that have been previously learned.
 - **[Tutorials](#features)** - A curated list of tutorials.
-
 
 # Developer Guide
 
@@ -50,16 +45,17 @@ bun run dev
 
 Open the URL Vite prints, usually [localhost:5173](http://localhost:5173). The landing page, About, Tutorials, user guide, and movement catalog in Learn and Practice work without an environment file, account, or camera. Select a movement to see its instructions and reference image. Select “Open camera” in Learn or “Start session” in Practice to begin live feedback. Practice requires an internet connection to start. Tutorial videos stream from YouTube. The original user guide PDF is bundled with the app.
 
-Run the following commands from the project root to lint, check types, build, and serve the production output locally.
+Run the following commands from the project root to check formatting, lint, check types, build, and serve the production output locally.
 
 ```sh
+bun run format:check
 bun run lint
 bun run typecheck
 bun run build
 bun run preview
 ```
 
-[Biome](https://biomejs.dev/) checks the app, Convex functions and project configuration. Run `bun run lint:fix` to apply safe lint fixes. Generated Convex files and agent skills are excluded.
+[Biome](https://biomejs.dev/) formats and lints the app, Convex functions and project configuration. Run `bun run format` to apply formatting or `bun run lint:fix` to apply safe lint fixes. Generated Convex files and agent skills are excluded.
 
 Vite writes the production build to `dist/`. Run the type check separately because Vite only transpiles TypeScript. Use `bun add` to change dependencies and commit the resulting `bun.lock`.
 
@@ -138,6 +134,3 @@ This project was inspired by the projects listed below :
 - [yogAI](https://github.com/cris-maillo/yogAI) by [@cris-maillo](https://github.com/cris-maillo)
 - [MediaPipePoseEstimation](https://github.com/nicknochnack/MediaPipePoseEstimation) by [@nicknochnack](https://github.com/nicknochnack)
 - [YogaIntelliJ](https://github.com/harshbhatt7585/YogaIntelliJ) by [@harshbhatt7585](https://github.com/harshbhatt7585)
-
-
-

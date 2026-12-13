@@ -28,10 +28,14 @@ export default function Dashboard() {
         <h1 className="text-3xl font-extrabold tracking-tight min-[360px]:text-4xl sm:text-5xl">Your Dashboard</h1>
         <nav aria-label="Saved progress" className="flex rounded-full bg-orange-50 p-1 max-sm:w-full">
           <Button asChild variant={learning ? "outline" : "default"} className="flex-1 border-0 px-8 text-base">
-            <Link to={dashboard.path} aria-current={!learning ? "page" : undefined}>Practice</Link>
+            <Link to={dashboard.path} aria-current={!learning ? "page" : undefined}>
+              Practice
+            </Link>
           </Button>
           <Button asChild variant={learning ? "default" : "outline"} className="flex-1 border-0 px-8 text-base">
-            <Link to={learnHistoryPath} aria-current={learning ? "page" : undefined}>Learn</Link>
+            <Link to={learnHistoryPath} aria-current={learning ? "page" : undefined}>
+              Learn
+            </Link>
           </Button>
         </nav>
       </header>
@@ -53,8 +57,12 @@ class HistoryBoundary extends Component<{ activity: string; children: ReactNode 
     if (!this.state.failed) return this.props.children;
     return (
       <div>
-        <p className="mt-6" role="alert">We couldn’t load your {this.props.activity} history.</p>
-        <Button className="mt-4" onClick={() => this.setState({ failed: false })}>Try again</Button>
+        <p className="mt-6" role="alert">
+          We couldn’t load your {this.props.activity} history.
+        </p>
+        <Button className="mt-4" onClick={() => this.setState({ failed: false })}>
+          Try again
+        </Button>
       </div>
     );
   }
@@ -100,28 +108,49 @@ function PracticeHistory() {
         <div className="mb-5 flex flex-wrap items-center justify-end gap-3">
           <label className="relative flex items-center max-sm:grow">
             <LuCalendarDays aria-hidden size={17} className="pointer-events-none absolute left-4" />
-            <select className="min-h-11 w-full cursor-pointer appearance-none rounded-full border border-ink/20 bg-white pr-10 pl-11 text-sm font-bold hover:border-ink/45"
-              aria-label="Chart date range" value={days}
-              onPointerDown={() => { rangeInput.current = "pointer"; }}
-              onKeyDown={() => { rangeInput.current = "keyboard"; }}
-              onChange={({ currentTarget }) => setRange({
-                days: Number(currentTarget.value),
-                animate: rangeInput.current === "pointer",
-              })}>
-              {[7, 14, 30].map(n => <option key={n} value={n}>Last {n} days</option>)}
+            <select
+              className="min-h-11 w-full cursor-pointer appearance-none rounded-full border border-ink/20 bg-white pr-10 pl-11 text-sm font-bold hover:border-ink/45"
+              aria-label="Chart date range"
+              value={days}
+              onPointerDown={() => {
+                rangeInput.current = "pointer";
+              }}
+              onKeyDown={() => {
+                rangeInput.current = "keyboard";
+              }}
+              onChange={({ currentTarget }) =>
+                setRange({
+                  days: Number(currentTarget.value),
+                  animate: rangeInput.current === "pointer",
+                })
+              }
+            >
+              {[7, 14, 30].map((n) => (
+                <option key={n} value={n}>
+                  Last {n} days
+                </option>
+              ))}
             </select>
             <LuChevronDown aria-hidden size={17} className="pointer-events-none absolute right-4" />
           </label>
           <Button asChild className="max-sm:grow">
-            <Link to={practice.path}>Practice <LuArrowUpRight aria-hidden size={17} /></Link>
+            <Link to={practice.path}>
+              Practice <LuArrowUpRight aria-hidden size={17} />
+            </Link>
           </Button>
         </div>
       )}
-      {loading ? <Loader className="flex-1">Loading Practice history…</Loader> : !results.length ? <EmptyDashboard /> : (
+      {loading ? (
+        <Loader className="flex-1">Loading Practice history…</Loader>
+      ) : !results.length ? (
+        <EmptyDashboard />
+      ) : (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-6">
-          {needsChartData
-            ? <Loader className="h-84 rounded-3xl bg-orange-50 lg:col-span-2">Loading charts…</Loader>
-            : <PracticeCharts activity={activityForPeriod(results, start, days)} animate={animate} />}
+          {needsChartData ? (
+            <Loader className="h-84 rounded-3xl bg-orange-50 lg:col-span-2">Loading charts…</Loader>
+          ) : (
+            <PracticeCharts activity={activityForPeriod(results, start, days)} animate={animate} />
+          )}
           <SessionHistory
             sessions={results.slice(0, visible)}
             loading={visible > results.length}
@@ -145,7 +174,9 @@ function EmptyDashboard() {
             <h2 className="mt-5 text-2xl font-extrabold">{label}</h2>
             <p className="mt-2 mb-6 grow leading-relaxed">{description}</p>
             <Button asChild>
-              <Link to={path}>Start {label} <RiArrowRightLine aria-hidden /></Link>
+              <Link to={path}>
+                Start {label} <RiArrowRightLine aria-hidden />
+              </Link>
             </Button>
           </section>
         ))}

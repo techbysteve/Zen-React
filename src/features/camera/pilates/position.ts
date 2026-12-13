@@ -23,7 +23,7 @@ function jointDegrees(
   const cross = Math.hypot(ay * cz - az * cy, az * cx - ax * cz, ax * cy - ay * cx);
   const dot = ax * cx + ay * cy + az * cz;
   if (cross === 0 && dot === 0) return null;
-  const degrees = Math.atan2(cross, dot) * 180 / Math.PI;
+  const degrees = (Math.atan2(cross, dot) * 180) / Math.PI;
   return Number.isFinite(degrees) ? degrees : null;
 }
 

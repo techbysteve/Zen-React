@@ -11,13 +11,15 @@ export const userGuide = { label: "User guide", path: "/instructions" };
 export const about = { label: "About", path: "/about" };
 
 // Keep the original URLs without loading movement images in the app shell.
-const levels = disciplines.flatMap((discipline) =>
-  difficulties.map((difficulty) => ({ discipline, difficulty })),
-);
+const levels = disciplines.flatMap((discipline) => difficulties.map((difficulty) => ({ discipline, difficulty })));
 export const guidedSequences = levels.map(({ discipline, difficulty }) => ({
-  discipline, difficulty, path: `/${discipline}-learn-${difficulty}`.toLowerCase(),
+  discipline,
+  difficulty,
+  path: `/${discipline}-learn-${difficulty}`.toLowerCase(),
 }));
 export const practiceLevels = levels.map(({ discipline, difficulty }) => ({
-  discipline, difficulty, path: `/${discipline}-practice-${difficulty}`.toLowerCase(),
+  discipline,
+  difficulty,
+  path: `/${discipline}-practice-${difficulty}`.toLowerCase(),
 }));
 export type GuidedSequence = (typeof guidedSequences)[number];

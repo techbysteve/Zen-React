@@ -8,7 +8,11 @@ function yogaPose<Id extends string, Key extends string>(
   classIndex: number,
 ) {
   return {
-    id, name, key, difficulty, classIndex,
+    id,
+    name,
+    key,
+    difficulty,
+    classIndex,
     discipline: "Yoga",
   } as const;
 }
@@ -37,7 +41,10 @@ function pilatesExercise<Id extends string, Name extends string>(
   angle: JointAngle,
 ) {
   return {
-    id, name, difficulty, angle,
+    id,
+    name,
+    difficulty,
+    angle,
     discipline: "Pilates",
   } as const;
 }
@@ -63,32 +70,56 @@ export const movements = [
   yogaPose("yoga-half-moon", "Half Moon Pose", "half_moon", "Advanced", 4),
 
   pilatesExercise("pilates-right-curl", "Right Curl", "Beginner", {
-    landmarks: rightElbow, low: 30, high: 160, direction: "decreasing",
+    landmarks: rightElbow,
+    low: 30,
+    high: 160,
+    direction: "decreasing",
   }),
   pilatesExercise("pilates-left-curl", "Left Curl", "Beginner", {
-    landmarks: leftElbow, low: 30, high: 160, direction: "decreasing",
+    landmarks: leftElbow,
+    low: 30,
+    high: 160,
+    direction: "decreasing",
   }),
   pilatesExercise("pilates-lateral-raise", "Lateral Raise", "Beginner", {
-    landmarks: leftShoulder, low: 10, high: 77, direction: "increasing",
+    landmarks: leftShoulder,
+    low: 10,
+    high: 77,
+    direction: "increasing",
   }),
 
   pilatesExercise("pilates-lunges", "Lunges", "Intermediate", {
-    landmarks: leftKnee, low: 95, high: 175, direction: "decreasing",
+    landmarks: leftKnee,
+    low: 95,
+    high: 175,
+    direction: "decreasing",
   }),
   pilatesExercise("pilates-side-lunge", "Side Lunge", "Intermediate", {
-    landmarks: rightHip, low: 90, high: 110, direction: "increasing",
+    landmarks: rightHip,
+    low: 90,
+    high: 110,
+    direction: "increasing",
     // A wide stance alone opens the right hip. Require a bend on the left too.
     targetBend: { landmarks: leftKnee, below: 160 },
   }),
   pilatesExercise("pilates-squats", "Squats", "Intermediate", {
-    landmarks: leftKnee, low: 89, high: 175, direction: "decreasing",
+    landmarks: leftKnee,
+    low: 89,
+    high: 175,
+    direction: "decreasing",
   }),
 
   pilatesExercise("pilates-tricep-kickback", "Tricep Kickback", "Advanced", {
-    landmarks: leftElbow, low: 82, high: 172, direction: "increasing",
+    landmarks: leftElbow,
+    low: 82,
+    high: 172,
+    direction: "increasing",
   }),
   pilatesExercise("pilates-plie-squat", "Plie Squat", "Advanced", {
-    landmarks: leftKnee, low: 97, high: 177, direction: "decreasing",
+    landmarks: leftKnee,
+    low: 97,
+    high: 177,
+    direction: "decreasing",
   }),
 ] as const;
 

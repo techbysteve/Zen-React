@@ -26,11 +26,14 @@ export default function YogaTracker({ pose, onEarn, ...controls }: MovementContr
     setFeedback(null);
   }, [pose]);
 
-  const loadDetector = useCallback(async (signal: AbortSignal) => {
-    const { loadYogaDetector } = await import("./detector");
-    signal.throwIfAborted();
-    return loadYogaDetector(difficulty, signal);
-  }, [difficulty]);
+  const loadDetector = useCallback(
+    async (signal: AbortSignal) => {
+      const { loadYogaDetector } = await import("./detector");
+      signal.throwIfAborted();
+      return loadYogaDetector(difficulty, signal);
+    },
+    [difficulty],
+  );
 
   function onFrame(result: YogaFeedback | null, timestamp: number) {
     const next = updateHold(hold.current, result === "holding", timestamp);
@@ -50,7 +53,9 @@ export default function YogaTracker({ pose, onEarn, ...controls }: MovementContr
       timer={
         <div>
           <p className="text-sm font-bold">Hold time</p>
-          <p role="timer" className="text-2xl font-extrabold tabular-nums">{seconds} / {roundMs / 1000} s</p>
+          <p role="timer" className="text-2xl font-extrabold tabular-nums">
+            {seconds} / {roundMs / 1000} s
+          </p>
         </div>
       }
     >

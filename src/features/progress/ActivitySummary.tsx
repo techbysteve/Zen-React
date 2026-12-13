@@ -20,7 +20,7 @@ function describeResult(result: ActivityResult) {
 
   const { completion, stepTimes } = result;
   const results = completion.results.map(({ movementId, count }, index) => {
-    const movement = movements.find(m => m.id === movementId);
+    const movement = movements.find((m) => m.id === movementId);
     if (!movement) throw new Error(`Unknown lesson movement: ${movementId}`);
     return { movement, count, completedAt: new Date(stepTimes[index]) };
   });
@@ -41,7 +41,9 @@ export function ActivitySummary({ result, children }: { result: ActivityResult; 
   return (
     <section className="mx-auto max-w-lg px-5 py-12 text-center sm:py-16">
       <RiCheckboxCircleLine aria-hidden size={56} className="completion-mark mx-auto text-emerald-700" />
-      <h1 className="mt-4 text-3xl font-extrabold" tabIndex={-1} ref={focusTitle}>{title}</h1>
+      <h1 className="mt-4 text-3xl font-extrabold" tabIndex={-1} ref={focusTitle}>
+        {title}
+      </h1>
       <p className="mt-2 font-bold text-rust">{subtitle}</p>
       {details}
       <MovementResults results={results} />
@@ -64,7 +66,10 @@ export function MovementResults({ results }: { results: MovementResult[] }) {
         <li key={movement.id} className="py-4">
           <div className="flex justify-between gap-3">
             <span className="font-extrabold">{movement.name}</span>
-            <span className="shrink-0">{count} {progressUnits[movement.discipline]}{count === 1 ? "" : "s"}</span>
+            <span className="shrink-0">
+              {count} {progressUnits[movement.discipline]}
+              {count === 1 ? "" : "s"}
+            </span>
           </div>
           {completedAt && (
             <time className="text-sm text-ink/75" dateTime={completedAt.toISOString()}>

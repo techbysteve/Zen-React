@@ -28,9 +28,16 @@ export function usePracticeSession(accountId?: string, savePractice?: SavePracti
   function start(movement: Movement) {
     const sessionId = crypto.randomUUID();
     const startedAt = Date.now();
-    setSession((current) => current ?? {
-      sessionId, startedAt, startedSignedIn: !!accountId, movement, totals: { [movement.id]: 0 },
-    });
+    setSession(
+      (current) =>
+        current ?? {
+          sessionId,
+          startedAt,
+          startedSignedIn: !!accountId,
+          movement,
+          totals: { [movement.id]: 0 },
+        },
+    );
   }
 
   function select(movement: Movement) {
@@ -56,7 +63,7 @@ export function usePracticeSession(accountId?: string, savePractice?: SavePracti
     if (!accountId || !savePractice) return;
 
     function setStatus(saveStatus: SaveStatus) {
-      setSession((current) => current?.sessionId === summary.sessionId ? { ...current, saveStatus } : current);
+      setSession((current) => (current?.sessionId === summary.sessionId ? { ...current, saveStatus } : current));
     }
 
     setStatus("saving");
@@ -81,7 +88,7 @@ export function usePracticeSession(accountId?: string, savePractice?: SavePracti
   }
 
   function reset() {
-    setSession((current) => current?.summary !== undefined && current.saveStatus !== "saving" ? undefined : current);
+    setSession((current) => (current?.summary !== undefined && current.saveStatus !== "saving" ? undefined : current));
   }
 
   return { session, start, select, earn, finish, retry, reset };

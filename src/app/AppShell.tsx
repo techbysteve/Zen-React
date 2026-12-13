@@ -51,7 +51,7 @@ function AccountAvatar({ label }: { label: string }) {
   const words = name.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu) ?? [];
   const initials = words
     .filter((_, index) => index === 0 || index === words.length - 1)
-    .map(word => Array.from(word)[0])
+    .map((word) => Array.from(word)[0])
     .join("")
     .toUpperCase();
 
@@ -102,10 +102,7 @@ function Navigation({ account }: { account?: Account }) {
       >
         {open ? <RiCloseLine aria-hidden size={20} /> : <RiMenu3Line aria-hidden size={20} />}
       </Button>
-      <div
-        id="navigation"
-        className={`${open ? "flex" : "hidden"} col-span-full flex-col gap-3 pr-3 pb-3 lg:contents`}
-      >
+      <div id="navigation" className={`${open ? "flex" : "hidden"} col-span-full flex-col gap-3 pr-3 pb-3 lg:contents`}>
         <div className="flex flex-col gap-0.5 lg:flex-row lg:justify-self-center lg:rounded-full lg:bg-white/10 lg:p-1">
           {links.map(({ label, path }) => (
             <NavLink
@@ -116,30 +113,26 @@ function Navigation({ account }: { account?: Account }) {
             >
               <span className="col-start-1 row-start-1">{label}</span>
               {/* Reserve the bold width so adjacent links stay in place on hover. */}
-              <span aria-hidden className="invisible col-start-1 row-start-1 font-bold">{label}</span>
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-bold">
+                {label}
+              </span>
             </NavLink>
           ))}
         </div>
         {account && (
           <div className="flex min-w-0 items-center justify-between gap-2 border-t border-white/15 pt-3 lg:justify-end lg:border-0 lg:pt-0">
             <AccountAvatar label={account.label} />
-            <Button
-              variant="accent"
-              className="shrink-0"
-              onClick={() => account.signOut().catch(() => setError(true))}
-            >
+            <Button variant="accent" className="shrink-0" onClick={() => account.signOut().catch(() => setError(true))}>
               Sign out
             </Button>
           </div>
         )}
       </div>
       {!account && (
-        <Button
-          asChild
-          variant="accent"
-          className="col-start-2 row-start-1 justify-self-end lg:col-start-3 lg:px-6"
-        >
-          <Link to="/login" onClick={() => setOpen(false)}>Log in</Link>
+        <Button asChild variant="accent" className="col-start-2 row-start-1 justify-self-end lg:col-start-3 lg:px-6">
+          <Link to="/login" onClick={() => setOpen(false)}>
+            Log in
+          </Link>
         </Button>
       )}
       {account && error && (

@@ -12,8 +12,7 @@ export const createUser = internalMutation({
     ),
   },
   returns: v.id("users"),
-  handler: (ctx, { method }) =>
-    ctx.db.insert("users", method.name === "google" ? { name: method.profile.name } : {}),
+  handler: (ctx, { method }) => ctx.db.insert("users", method.name === "google" ? { name: method.profile.name } : {}),
 });
 
 export const current = query({

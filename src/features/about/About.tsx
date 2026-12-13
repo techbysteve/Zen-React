@@ -55,16 +55,19 @@ export default function About() {
         <div className="max-w-2xl">
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">About Zen</h1>
           <p className="mt-5 text-lg leading-relaxed text-ink/80">
-            Zen helps you learn Yoga poses and Pilates exercises at home.
-            Start with a video, then use your camera in Learn or Practice
-            to get feedback on your form as you move.
+            Zen helps you learn Yoga poses and Pilates exercises at home. Start with a video, then use your camera in
+            Learn or Practice to get feedback on your form as you move.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild>
-              <ExternalLink href="https://youtu.be/HMg_S0wZCpE"><RiPlayCircleLine aria-hidden size={20} /> Watch demo</ExternalLink>
+              <ExternalLink href="https://youtu.be/HMg_S0wZCpE">
+                <RiPlayCircleLine aria-hidden size={20} /> Watch demo
+              </ExternalLink>
             </Button>
             <Button asChild variant="outline">
-              <Link to={userGuide.path}>User guide <RiArrowRightLine aria-hidden /></Link>
+              <Link to={userGuide.path}>
+                User guide <RiArrowRightLine aria-hidden />
+              </Link>
             </Button>
           </div>
         </div>
@@ -74,9 +77,9 @@ export default function About() {
       <section className="my-12 border-y border-ink/15 py-10">
         <h2 className="text-2xl font-extrabold">How Zen works</h2>
         <p className="mt-3 max-w-3xl leading-relaxed">
-          Zen uses MoveNet for Yoga and MediaPipe for Pilates to locate points such as
-          your shoulders, hips, and knees. It compares their positions on your device
-          to the movement you chose. The app runs on React, uses Convex Auth for accounts, and is hosted on Vercel.
+          Zen uses MoveNet for Yoga and MediaPipe for Pilates to locate points such as your shoulders, hips, and knees.
+          It compares their positions on your device to the movement you chose. The app runs on React, uses Convex Auth
+          for accounts, and is hosted on Vercel.
         </p>
       </section>
 
@@ -114,11 +117,12 @@ export default function About() {
       <footer className="mt-12 border-t border-ink/15 pt-8 text-sm leading-loose [&_a]:underline">
         <h2 className="text-lg font-extrabold">Artwork credits</h2>
         <p>
-          Flaticon icons by <ExternalLink href="https://www.flaticon.com/free-icons/excercise">monkik</ExternalLink> (exercise),{" "}
-          Freepik (<ExternalLink href="https://www.flaticon.com/free-icons/lotus">lotus</ExternalLink> and{" "}
+          Flaticon icons by <ExternalLink href="https://www.flaticon.com/free-icons/excercise">monkik</ExternalLink>{" "}
+          (exercise), Freepik (<ExternalLink href="https://www.flaticon.com/free-icons/lotus">lotus</ExternalLink> and{" "}
           <ExternalLink href="https://www.flaticon.com/free-icons/resistance-band">resistance band</ExternalLink>), and{" "}
           <ExternalLink href="https://www.flaticon.com/free-icons/rotate">Pixel perfect</ExternalLink> (rotate).
-          Illustration by <ExternalLink href="https://www.freepik.com/vectors/no-connection">storyset on Freepik</ExternalLink>.
+          Illustration by{" "}
+          <ExternalLink href="https://www.freepik.com/vectors/no-connection">storyset on Freepik</ExternalLink>.
         </p>
       </footer>
     </article>

@@ -22,16 +22,36 @@ function validDate(value: number) {
 function validResult(result: ActivityResult) {
   if ("summary" in result) {
     const { sessionId, startedAt, durationMs, discipline, totals } = result.summary;
-    return typeof sessionId === "string" && validDate(startedAt) && validDate(durationMs) &&
-      Object.keys(totals).length > 0 && Object.entries(totals).every(([id, count]) =>
-        movements.some(m => m.id === id && m.discipline === discipline) && Number.isSafeInteger(count) && count >= 0);
+    return (
+      typeof sessionId === "string" &&
+      validDate(startedAt) &&
+      validDate(durationMs) &&
+      Object.keys(totals).length > 0 &&
+      Object.entries(totals).every(
+        ([id, count]) =>
+          movements.some((m) => m.id === id && m.discipline === discipline) &&
+          Number.isSafeInteger(count) &&
+          count >= 0,
+      )
+    );
   }
-  const { completion: { completionId, completedAt, kind, results }, stepTimes } = result;
-  return typeof completionId === "string" && validDate(completedAt) &&
-    (kind === "individual" || kind === "guided") && Array.isArray(results) && results.length > 0 &&
-    Array.isArray(stepTimes) && stepTimes.length === results.length && stepTimes.every(validDate) &&
-    results.every(({ movementId, count }) =>
-      movements.some(m => m.id === movementId) && Number.isSafeInteger(count) && count > 0);
+  const {
+    completion: { completionId, completedAt, kind, results },
+    stepTimes,
+  } = result;
+  return (
+    typeof completionId === "string" &&
+    validDate(completedAt) &&
+    (kind === "individual" || kind === "guided") &&
+    Array.isArray(results) &&
+    results.length > 0 &&
+    Array.isArray(stepTimes) &&
+    stepTimes.length === results.length &&
+    stepTimes.every(validDate) &&
+    results.every(
+      ({ movementId, count }) => movements.some((m) => m.id === movementId) && Number.isSafeInteger(count) && count > 0,
+    )
+  );
 }
 
 function restore(): GuestResult | undefined {

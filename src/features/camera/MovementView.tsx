@@ -25,7 +25,16 @@ function focusTitle(title: HTMLHeadingElement | null) {
 }
 
 export function MovementView({
-  movement, children, feedback, positive, count, timer, step, headerAction, progressAction, startAction,
+  movement,
+  children,
+  feedback,
+  positive,
+  count,
+  timer,
+  step,
+  headerAction,
+  progressAction,
+  startAction,
 }: MovementProps) {
   const { discipline, difficulty, name } = movement;
   const { image, instructions } = movementReference(movement);
@@ -48,10 +57,10 @@ export function MovementView({
       <div className="grid items-start gap-7 lg:grid-cols-[3fr_2fr] lg:gap-10">
         <div>
           {startAction ? (
-            <div className="grid aspect-4/3 max-h-[52dvh] place-items-center rounded-3xl bg-ink">
-              {startAction}
-            </div>
-          ) : children}
+            <div className="grid aspect-4/3 max-h-[52dvh] place-items-center rounded-3xl bg-ink">{startAction}</div>
+          ) : (
+            children
+          )}
           <div className="mt-3 rounded-2xl bg-orange-50 p-4 sm:p-5">
             <p role="status" className={`font-bold ${positive ? "text-emerald-800" : "text-ink"}`}>
               {feedback}
@@ -60,9 +69,7 @@ export function MovementView({
               {timer}
               <div>
                 <p className="text-sm font-bold capitalize">{unit}s</p>
-                <p className="text-2xl font-extrabold tabular-nums">
-                  {count}
-                </p>
+                <p className="text-2xl font-extrabold tabular-nums">{count}</p>
               </div>
               {progressAction}
             </div>

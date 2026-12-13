@@ -19,10 +19,7 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         inlineWorkboxRuntime: true,
         // Only cache build output. Detector runtimes and models stay online.
-        globPatterns: [
-          "index.html", "manifest.json", "favicon.ico", "logo*.png",
-          "assets/*.{js,css,woff2,png,jpg}",
-        ],
+        globPatterns: ["index.html", "manifest.json", "favicon.ico", "logo*.png", "assets/*.{js,css,woff2,png,jpg}"],
         globIgnores: ["assets/detector-*.js", "assets/vision_wasm_*.js"],
         navigateFallback: "index.html",
         navigateFallbackDenylist: [/^\/_/, /^\/(?:api|auth)(?:[/?]|$)/, /^[^?]*\./],

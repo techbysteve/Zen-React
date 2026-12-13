@@ -8,19 +8,26 @@ import { movementTotals, sessionSummary } from "./schema";
 type SessionSummary = Infer<typeof sessionSummary>;
 
 function sameSummary(existing: SessionSummary, summary: SessionSummary) {
-  return existing.startedAt === summary.startedAt && existing.durationMs === summary.durationMs &&
+  return (
+    existing.startedAt === summary.startedAt &&
+    existing.durationMs === summary.durationMs &&
     existing.discipline === summary.discipline &&
     Object.keys(existing.totals).length === Object.keys(summary.totals).length &&
-    Object.entries(summary.totals).every(([id, count]) => existing.totals[id] === count);
+    Object.entries(summary.totals).every(([id, count]) => existing.totals[id] === count)
+  );
 }
 
 function addSession(previous: Record<string, number> | undefined, summary: SessionSummary) {
   const { sessionId, startedAt, durationMs, discipline, totals } = summary;
   const entries = Object.entries(totals);
   if (
-    !sessionId.trim() || sessionId.length > 100 || !entries.length ||
-    !Number.isSafeInteger(startedAt) || startedAt < 0 ||
-    !Number.isSafeInteger(durationMs) || durationMs < 0 ||
+    !sessionId.trim() ||
+    sessionId.length > 100 ||
+    !entries.length ||
+    !Number.isSafeInteger(startedAt) ||
+    startedAt < 0 ||
+    !Number.isSafeInteger(durationMs) ||
+    durationMs < 0 ||
     !Number.isFinite(new Date(startedAt + durationMs).getTime())
   ) {
     throw new ConvexError("Invalid session summary.");
@@ -52,7 +59,8 @@ export const save = mutation({
     const user = await ctx.db.get("users", userId);
     if (!user) throw new ConvexError("This account is no longer available.");
 
-    const existing = await ctx.db.query("practiceSessions")
+    const existing = await ctx.db
+      .query("practiceSessions")
       .withIndex("by_userId_sessionId", (q) => q.eq("userId", userId).eq("summary.sessionId", summary.sessionId))
       .unique();
     if (existing) {
@@ -76,7 +84,8 @@ export const history = query({
   handler: async (ctx, { paginationOpts }) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return { page: [], isDone: true, continueCursor: "" };
-    const sessions = await ctx.db.query("practiceSessions")
+    const sessions = await ctx.db
+      .query("practiceSessions")
       .withIndex("by_userId_startedAt", (q) => q.eq("userId", userId))
       .order("desc")
       .paginate(paginationOpts);

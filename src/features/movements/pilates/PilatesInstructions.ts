@@ -22,14 +22,14 @@ export const PilatesInstructions = {
 3. Once the dumbbells are at shoulder level, slowly lower the arms to the starting position.
 
 4. Repeat.`,
-  "Lunges": `1. Stand with your feet hip-width apart, keep your back straight, your shoulders back, and your abs tight.
+  Lunges: `1. Stand with your feet hip-width apart, keep your back straight, your shoulders back, and your abs tight.
 
 2. Take a step forward and slowly bend both knees, until your back knee is just above the floor.
 
 3. Stand back up and repeat the movement.
 
 4. Alternate legs until the set is complete.`,
-  "Squats": `1. Stand with feet a little wider than hip width, toes facing front.
+  Squats: `1. Stand with feet a little wider than hip width, toes facing front.
 
 2. Drive your hips back—bending at the knees and ankles and pressing your knees slightly open—as you…
 

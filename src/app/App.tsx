@@ -9,7 +9,18 @@ import type { Account } from "../features/account/account";
 import { PageLoader } from "../shared/ui/PageLoader";
 import { Button } from "../shared/ui/button";
 import { useGuestResult } from "../features/progress/guestResult";
-import { about, dashboard, guestResultPath, guidedSequences, individualLessonPath, learn, practice, practiceLevels, tutorials, userGuide } from "./navigation";
+import {
+  about,
+  dashboard,
+  guestResultPath,
+  guidedSequences,
+  individualLessonPath,
+  learn,
+  practice,
+  practiceLevels,
+  tutorials,
+  userGuide,
+} from "./navigation";
 import About from "../features/about/About";
 import GuestResultPage from "../features/progress/GuestResultPage";
 import Landing from "../features/landing/Landing";
@@ -34,7 +45,9 @@ function Unavailable({ title, image, children }: { title: string; image?: string
         <img src={image} alt="" width={2000} height={2000} className="mx-auto mt-6 w-full max-w-64 sm:max-w-96" />
       )}
       <p className="my-6">{children}</p>
-      <Button asChild><Link to="/">Back to Zen</Link></Button>
+      <Button asChild>
+        <Link to="/">Back to Zen</Link>
+      </Button>
     </section>
   );
 }
@@ -89,24 +102,41 @@ function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
           <Route element={loading ? loadingAccount : <Outlet />}>
             <Route path={individualLessonPath} element={<LessonRoute accountId={account?.id} />} />
             {guidedSequences.map((sequence) => (
-              <Route key={sequence.path} path={sequence.path} element={<LessonRoute accountId={account?.id} sequence={sequence} />} />
+              <Route
+                key={sequence.path}
+                path={sequence.path}
+                element={<LessonRoute accountId={account?.id} sequence={sequence} />}
+              />
             ))}
           </Route>
           <Route path={practice.path} element={<PracticeRoute {...practiceSession} loading={loading} />} />
           {practiceLevels.map((level) => (
-            <Route key={level.path} path={level.path} element={<PracticeRoute {...practiceSession} loading={loading} level={level} />} />
+            <Route
+              key={level.path}
+              path={level.path}
+              element={<PracticeRoute {...practiceSession} loading={loading} level={level} />}
+            />
           ))}
         </Route>
-        <Route path="*" element={
-          <Unavailable title="404 · Page not found" image={notFoundImage}>
-            Great shot, kid. That was one in a million.
-          </Unavailable>
-        } />
-        <Route element={client ? <Outlet /> : (
-          <Unavailable title="Sign-in is unavailable">
-            You can still use Tutorials, Learn and Practice as a guest.
-          </Unavailable>
-        )}>
+        <Route
+          path="*"
+          element={
+            <Unavailable title="404 · Page not found" image={notFoundImage}>
+              Great shot, kid. That was one in a million.
+            </Unavailable>
+          }
+        />
+        <Route
+          element={
+            client ? (
+              <Outlet />
+            ) : (
+              <Unavailable title="Sign-in is unavailable">
+                You can still use Tutorials, Learn and Practice as a guest.
+              </Unavailable>
+            )
+          }
+        >
           <Route element={<AccountRoutes account={account} />}>
             <Route path="login" element={<AccountPage mode="login" />} />
             <Route path="signup" element={<AccountPage mode="signup" />} />
@@ -114,11 +144,12 @@ function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
             <Route path="validate-email" element={<AccountPage mode="validate" />} />
             <Route path="reset-password" element={<AccountPage mode="reset" />} />
           </Route>
-          <Route path={dashboard.path} element={
-            loading ? loadingAccount
-              : account ? <Dashboard key={account.id} />
-              : <Navigate to="/login" replace />
-          } />
+          <Route
+            path={dashboard.path}
+            element={
+              loading ? loadingAccount : account ? <Dashboard key={account.id} /> : <Navigate to="/login" replace />
+            }
+          />
         </Route>
       </Route>
     </Routes>

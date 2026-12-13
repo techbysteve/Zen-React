@@ -3,15 +3,14 @@
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
     "ignoreUnknown": true,
-    "includes": [
-      "**",
-      "!!convex/_generated",
-      "!!.agents",
-      "!!.claude",
-      "!!skills-lock.json"
-    ]
+    "includes": ["**", "!!convex/_generated", "!!.agents", "!!.claude", "!!skills-lock.json"]
   },
-  "formatter": { "enabled": false },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
   "linter": { "enabled": true, "rules": { "preset": "recommended" } },
   "css": { "parser": { "tailwindDirectives": true } }
 }

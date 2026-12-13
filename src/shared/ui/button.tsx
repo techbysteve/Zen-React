@@ -20,10 +20,8 @@ const buttonVariants = cva(
 );
 
 type ButtonProps = ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & (
-    | { asChild: true; loadingLabel?: never }
-    | { asChild?: false; loadingLabel?: string | false }
-  );
+  VariantProps<typeof buttonVariants> &
+  ({ asChild: true; loadingLabel?: never } | { asChild?: false; loadingLabel?: string | false });
 
 export function Button({ className, variant, asChild, loadingLabel, children, ...props }: ButtonProps) {
   const Component = asChild ? Slot : "button";

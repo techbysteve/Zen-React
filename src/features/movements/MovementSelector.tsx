@@ -14,8 +14,8 @@ type MovementSelectorProps = {
 
 export function MovementSelector({ discipline, onSelect }: MovementSelectorProps) {
   const [level, setLevel] = useState<(typeof levels)[number]>("All levels");
-  const results = movements.filter((movement) =>
-    movement.discipline === discipline && (level === "All levels" || movement.difficulty === level)
+  const results = movements.filter(
+    (movement) => movement.discipline === discipline && (level === "All levels" || movement.difficulty === level),
   );
 
   return (

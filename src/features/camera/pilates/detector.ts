@@ -4,7 +4,8 @@ import wasmBinaryPath from "@mediapipe/tasks-vision/vision_wasm_internal.wasm?ur
 import type { JointAngle } from "../../movements/catalog";
 import { pilatesPosition } from "./position";
 
-const modelUrl = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task";
+const modelUrl =
+  "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task";
 
 export async function loadPilatesDetector(signal: AbortSignal) {
   const response = await fetch(modelUrl, { signal });

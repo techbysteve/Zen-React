@@ -21,7 +21,9 @@ export function LearnHistory() {
           <RiBookOpenLine aria-hidden className="text-rust" /> Learn history
         </h2>
         <Button asChild>
-          <Link to={learn.path}>Start a lesson <RiArrowRightLine aria-hidden /></Link>
+          <Link to={learn.path}>
+            Start a lesson <RiArrowRightLine aria-hidden />
+          </Link>
         </Button>
       </header>
       {!results.length ? (
@@ -35,14 +37,19 @@ export function LearnHistory() {
             const level = first && `${first.difficulty} ${first.discipline}`;
             const guided = kind === "guided";
             return (
-              <li key={completionId} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+              <li
+                key={completionId}
+                className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+              >
                 <div>
                   <h3 className="font-extrabold">
-                    {guided ? `${level ?? "Learn"} guided sequence` : first?.name ?? steps[0].movementId}
+                    {guided ? `${level ?? "Learn"} guided sequence` : (first?.name ?? steps[0].movementId)}
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-ink/75">
                     {guided
-                      ? steps.map(({ movementId }) => movements.find(({ id }) => id === movementId)?.name ?? movementId).join(" · ")
+                      ? steps
+                          .map(({ movementId }) => movements.find(({ id }) => id === movementId)?.name ?? movementId)
+                          .join(" · ")
                       : `Individual lesson · ${level ?? "Learn"}`}
                   </p>
                 </div>
@@ -55,7 +62,12 @@ export function LearnHistory() {
         </ol>
       )}
       {status !== "Exhausted" && (
-        <Button className="mt-3 w-full" variant="outline" loadingLabel={status === "LoadingMore" && "Loading…"} onClick={() => loadMore(pageSize)}>
+        <Button
+          className="mt-3 w-full"
+          variant="outline"
+          loadingLabel={status === "LoadingMore" && "Loading…"}
+          onClick={() => loadMore(pageSize)}
+        >
           Load older completions
         </Button>
       )}

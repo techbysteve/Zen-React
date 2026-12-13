@@ -28,7 +28,17 @@ type PracticeProps = ReturnType<typeof usePracticeSession> & {
   level?: { difficulty: Difficulty; discipline: Discipline };
 };
 
-export default function PracticeRoute({ loading, level, session, start, select, earn, finish, retry, reset }: PracticeProps) {
+export default function PracticeRoute({
+  loading,
+  level,
+  session,
+  start,
+  select,
+  earn,
+  finish,
+  retry,
+  reset,
+}: PracticeProps) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const online = useSyncExternalStore(subscribeToConnection, () => navigator.onLine);
@@ -48,7 +58,9 @@ export default function PracticeRoute({ loading, level, session, start, select, 
       start(movement);
       setTracking(true);
     }
-    return <MovementCatalog key={initialMovement?.id} initialMovement={initialMovement} practice={{ online, onStart }} />;
+    return (
+      <MovementCatalog key={initialMovement?.id} initialMovement={initialMovement} practice={{ online, onStart }} />
+    );
   }
 
   const { movement, summary, saveStatus, totals } = session;
@@ -82,15 +94,18 @@ export default function PracticeRoute({ loading, level, session, start, select, 
       count={totals[movement.id]}
       onEarn={earn}
       headerAction={<Button onClick={finishSession}>Finish session</Button>}
-      startAction={!tracking && (
-        online ? (
-          <Button variant="accent" onClick={() => setTracking(true)}>Resume session</Button>
+      startAction={
+        !tracking &&
+        (online ? (
+          <Button variant="accent" onClick={() => setTracking(true)}>
+            Resume session
+          </Button>
         ) : (
           <p role="status" className="px-6 text-center font-bold text-white">
             Practice paused. Reconnect to the internet to resume your session.
           </p>
-        )
-      )}
+        ))
+      }
       progressAction={
         <label className="w-full text-sm font-bold sm:ml-auto sm:w-auto">
           Change {discipline === "Yoga" ? "pose" : "exercise"}
@@ -105,7 +120,9 @@ export default function PracticeRoute({ loading, level, session, start, select, 
             {difficulties.map((difficulty) => (
               <optgroup key={difficulty} label={difficulty}>
                 {sequenceMovements({ discipline, difficulty }).map(({ id, name }) => (
-                  <option key={id} value={id}>{name}</option>
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
                 ))}
               </optgroup>
             ))}
@@ -130,16 +147,28 @@ function SessionActions({ status, online, retry, newSession }: SessionActionsPro
   const saved = status === "saved";
   return (
     <>
-      {saved ? <p role="status">Session saved to your Dashboard.</p> : (
+      {saved ? (
+        <p role="status">Session saved to your Dashboard.</p>
+      ) : (
         <p role="alert" className="text-rust">
           {status === "failed"
-            ? online ? "We couldn’t confirm the save. Please try again." : "You’re offline. Reconnect to save your session."
+            ? online
+              ? "We couldn’t confirm the save. Please try again."
+              : "You’re offline. Reconnect to save your session."
             : `Session not saved. ${status.rejection}`}
         </p>
       )}
       <div className="mt-4 flex flex-wrap justify-center gap-3">
-        {status === "failed" && <Button disabled={!online} onClick={retry}>Retry save</Button>}
-        {saved && <Button asChild><Link to={dashboard.path}>View Dashboard</Link></Button>}
+        {status === "failed" && (
+          <Button disabled={!online} onClick={retry}>
+            Retry save
+          </Button>
+        )}
+        {saved && (
+          <Button asChild>
+            <Link to={dashboard.path}>View Dashboard</Link>
+          </Button>
+        )}
         <Button variant="outline" onClick={newSession}>
           {saved ? "New session" : "Discard and start over"}
         </Button>

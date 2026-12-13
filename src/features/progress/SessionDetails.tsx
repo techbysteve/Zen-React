@@ -7,7 +7,9 @@ export function SessionDetails({ summary }: { summary: SessionSummary }) {
   return (
     <span className="mt-2 block text-sm tabular-nums text-ink/80">
       <time dateTime={date.toISOString()}>{date.toLocaleString()}</time>
-      <span className="block">Duration: {Math.floor(seconds / 60)} min {seconds % 60} s</span>
+      <span className="block">
+        Duration: {Math.floor(seconds / 60)} min {seconds % 60} s
+      </span>
     </span>
   );
 }

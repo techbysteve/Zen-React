@@ -15,7 +15,7 @@ export function DisciplineSwitch({ label, value, onChange, className, light }: D
       aria-label={label}
       className={cn("discipline-switch relative grid grid-cols-2 rounded-full p-1 text-sm font-bold", className)}
     >
-      {disciplines.map(option => (
+      {disciplines.map((option) => (
         <button
           key={option}
           type="button"
@@ -31,7 +31,9 @@ export function DisciplineSwitch({ label, value, onChange, className, light }: D
         aria-hidden
         className={`discipline-selection pointer-events-none absolute inset-1 grid grid-cols-2 items-center text-center ${light ? "bg-white" : "bg-ink text-white"}`}
       >
-        {disciplines.map(option => <span key={option}>{option}</span>)}
+        {disciplines.map((option) => (
+          <span key={option}>{option}</span>
+        ))}
       </span>
     </fieldset>
   );

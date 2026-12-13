@@ -10,8 +10,6 @@ export async function saveProgress(save: () => Promise<null>): Promise<SaveResul
     return "saved";
   } catch (error) {
     // Retry transport errors, but show the reason for a rejected submission.
-    return error instanceof ConvexError && typeof error.data === "string"
-      ? { rejection: error.data }
-      : "failed";
+    return error instanceof ConvexError && typeof error.data === "string" ? { rejection: error.data } : "failed";
   }
 }

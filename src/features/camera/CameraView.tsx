@@ -132,9 +132,13 @@ export function CameraView<Target, Result>({ target, loadDetector, onFrame }: Ca
       }
     }
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) interrupt();
-    }, { signal });
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (document.hidden) interrupt();
+      },
+      { signal },
+    );
     video.addEventListener("waiting", interrupt, { signal });
     video.addEventListener("pause", interrupt, { signal });
     window.addEventListener("pagehide", () => fail("camera"), { signal });
@@ -149,7 +153,13 @@ export function CameraView<Target, Result>({ target, loadDetector, onFrame }: Ca
 
   return (
     <div className="relative grid aspect-4/3 max-h-[52dvh] w-full place-items-center overflow-hidden rounded-3xl bg-ink text-white">
-      <video ref={videoRef} muted playsInline aria-label="Live camera" className="absolute size-full -scale-x-100 object-contain" />
+      <video
+        ref={videoRef}
+        muted
+        playsInline
+        aria-label="Live camera"
+        className="absolute size-full -scale-x-100 object-contain"
+      />
       {status !== "ready" && (
         <div className="relative max-w-sm rounded-2xl bg-ink/90 p-5 text-center">
           {status === "requesting" || status === "loading" ? (
@@ -159,7 +169,9 @@ export function CameraView<Target, Result>({ target, loadDetector, onFrame }: Ca
           ) : (
             <>
               <p role="alert">{errors[status]}</p>
-              <Button variant="accent" className="mt-3" onClick={() => setAttempt(attempt + 1)}>Try again</Button>
+              <Button variant="accent" className="mt-3" onClick={() => setAttempt(attempt + 1)}>
+                Try again
+              </Button>
             </>
           )}
         </div>

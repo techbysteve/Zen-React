@@ -11,8 +11,11 @@ type LessonCompletion = Infer<typeof lessonCompletion>;
 function validateCompletion({ completionId, completedAt, kind, results }: LessonCompletion) {
   const first = movements.find(({ id }) => id === results[0]?.movementId);
   if (
-    !completionId.trim() || completionId.length > 100 || !first ||
-    !Number.isSafeInteger(completedAt) || completedAt < 0 ||
+    !completionId.trim() ||
+    completionId.length > 100 ||
+    !first ||
+    !Number.isSafeInteger(completedAt) ||
+    completedAt < 0 ||
     !Number.isFinite(new Date(completedAt).getTime())
   ) {
     throw new ConvexError("Invalid lesson completion.");
@@ -26,18 +29,23 @@ function validateCompletion({ completionId, completedAt, kind, results }: Lesson
 
   const steps = sequenceMovements(first);
   const target = sequenceTargets[first.discipline];
-  if (results.length !== steps.length || steps.some(({ id }, index) =>
-    results[index].movementId !== id || results[index].count !== target
-  )) {
+  if (
+    results.length !== steps.length ||
+    steps.some(({ id }, index) => results[index].movementId !== id || results[index].count !== target)
+  ) {
     throw new ConvexError("Finish every movement in the guided sequence first.");
   }
 }
 
 function sameCompletion(a: LessonCompletion, b: LessonCompletion) {
-  return a.kind === b.kind && a.completedAt === b.completedAt && a.results.length === b.results.length &&
-    a.results.every(({ movementId, count }, index) =>
-      b.results[index].movementId === movementId && b.results[index].count === count
-    );
+  return (
+    a.kind === b.kind &&
+    a.completedAt === b.completedAt &&
+    a.results.length === b.results.length &&
+    a.results.every(
+      ({ movementId, count }, index) => b.results[index].movementId === movementId && b.results[index].count === count,
+    )
+  );
 }
 
 export const save = mutation({
@@ -48,11 +56,13 @@ export const save = mutation({
     if (!userId || userId !== expectedUserId) {
       throw new ConvexError("Sign in with the account that started this lesson.");
     }
-    if (!await ctx.db.get("users", userId)) throw new ConvexError("This account is no longer available.");
+    if (!(await ctx.db.get("users", userId))) throw new ConvexError("This account is no longer available.");
 
-    const existing = await ctx.db.query("lessonCompletions")
+    const existing = await ctx.db
+      .query("lessonCompletions")
       .withIndex("by_userId_completionId", (q) =>
-        q.eq("userId", userId).eq("completion.completionId", completion.completionId))
+        q.eq("userId", userId).eq("completion.completionId", completion.completionId),
+      )
       .unique();
     if (existing) {
       if (!sameCompletion(existing.completion, completion)) {
@@ -73,7 +83,8 @@ export const history = query({
   handler: async (ctx, { paginationOpts }) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new ConvexError("Sign in to view your Learn history.");
-    const completions = await ctx.db.query("lessonCompletions")
+    const completions = await ctx.db
+      .query("lessonCompletions")
       .withIndex("by_userId_completedAt", (q) => q.eq("userId", userId))
       .order("desc")
       .paginate(paginationOpts);

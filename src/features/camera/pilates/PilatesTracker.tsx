@@ -56,7 +56,9 @@ async function loadDetector(signal: AbortSignal) {
 }
 
 export default function PilatesTracker({
-  exercise, onEarn, ...controls
+  exercise,
+  onEarn,
+  ...controls
 }: MovementControls & { exercise: PilatesExercise }) {
   // A tracking interruption can arrive before React renders the preceding frame.
   const latest = useRef(initialProgress);

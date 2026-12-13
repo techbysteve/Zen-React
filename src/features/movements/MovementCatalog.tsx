@@ -33,7 +33,9 @@ export default function MovementCatalog({ practice, initialMovement }: CatalogPr
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{practice ? "Practice" : "Learn"}</h1>
           {practice ? (
             <p role="status" className="mt-3 text-ink/75">
-              {practice.online ? "Choose your first movement. You’ll need an internet connection to start." : offlineMessage}
+              {practice.online
+                ? "Choose your first movement. You’ll need an internet connection to start."
+                : offlineMessage}
             </p>
           ) : (
             <p className="mt-3 text-ink/75">Follow a guided sequence or learn one movement at your own pace.</p>
@@ -63,7 +65,9 @@ function SequencePicker({ discipline }: { discipline: Discipline }) {
   const sequences = guidedSequences.filter((sequence) => sequence.discipline === discipline);
   return (
     <section className="mt-8 border-t border-ink/15 pt-6" aria-labelledby="guided-title">
-      <h2 id="guided-title" className="text-2xl font-extrabold">Guided sequences</h2>
+      <h2 id="guided-title" className="text-2xl font-extrabold">
+        Guided sequences
+      </h2>
       <p className="mt-2 text-ink/75">
         {discipline === "Yoga"
           ? `Move on automatically after ${sequenceTargets[discipline]} rounds of ${roundMs / 1000} seconds per pose.`
@@ -72,14 +76,21 @@ function SequencePicker({ discipline }: { discipline: Discipline }) {
       <div className="mt-5 grid gap-4 md:grid-cols-3">
         {sequences.map((sequence) => (
           <article key={sequence.path} className="flex flex-col rounded-2xl bg-orange-50 p-5">
-            <h3 className="text-lg font-extrabold">{sequence.difficulty} {discipline}</h3>
+            <h3 className="text-lg font-extrabold">
+              {sequence.difficulty} {discipline}
+            </h3>
             <ol className="my-4 flex-1 list-inside list-decimal space-y-1 text-sm leading-6 marker:font-bold marker:text-rust">
-              {sequenceMovements(sequence).map(({ id, name }) => <li key={id}>{name}</li>)}
+              {sequenceMovements(sequence).map(({ id, name }) => (
+                <li key={id}>{name}</li>
+              ))}
             </ol>
             <Button asChild className="self-start">
               <Link to={sequence.path} state={{ openCamera: true }}>
                 <RiCameraLine aria-hidden size={18} /> Open camera
-                <span className="sr-only"> for {sequence.difficulty} {discipline} sequence</span>
+                <span className="sr-only">
+                  {" "}
+                  for {sequence.difficulty} {discipline} sequence
+                </span>
               </Link>
             </Button>
           </article>
@@ -107,8 +118,12 @@ function MovementDetails({ movement, practice, onClose }: MovementDetailsProps) 
     >
       <form method="dialog" className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-white p-5 sm:px-8">
         <div>
-          <p className="text-sm font-bold text-rust">{discipline} · {difficulty}</p>
-          <h2 id="movement-title" className="mt-1 text-2xl font-extrabold sm:text-3xl">{name}</h2>
+          <p className="text-sm font-bold text-rust">
+            {discipline} · {difficulty}
+          </p>
+          <h2 id="movement-title" className="mt-1 text-2xl font-extrabold sm:text-3xl">
+            {name}
+          </h2>
         </div>
         <Button variant="outline" aria-label="Close" className="size-11 shrink-0 p-0">
           <RiCloseLine aria-hidden size={22} />

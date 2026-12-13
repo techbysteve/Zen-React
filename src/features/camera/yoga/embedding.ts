@@ -1,5 +1,18 @@
 import type { Keypoint } from "@tensorflow-models/pose-detection";
-import { add, div, gather, max, maximum, mul, norm, reshape, sub, tensor2d, tidy, type Tensor2D } from "@tensorflow/tfjs";
+import {
+  add,
+  div,
+  gather,
+  max,
+  maximum,
+  mul,
+  norm,
+  reshape,
+  sub,
+  tensor2d,
+  tidy,
+  type Tensor2D,
+} from "@tensorflow/tfjs";
 
 // MoveNet lists each left landmark immediately before its right counterpart.
 const leftShoulder = 5;
@@ -11,7 +24,10 @@ function midpoint(points: Tensor2D, left: number) {
 
 export function yogaEmbedding(points: Keypoint[]) {
   return tidy(() => {
-    const landmarks = tensor2d(points.map(({ x, y }) => [x, y]), [17, 2]);
+    const landmarks = tensor2d(
+      points.map(({ x, y }) => [x, y]),
+      [17, 2],
+    );
     const centered = sub<Tensor2D>(landmarks, midpoint(landmarks, leftHip));
     const hips = midpoint(centered, leftHip);
     const torso = norm(sub(midpoint(centered, leftShoulder), hips));

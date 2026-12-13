@@ -39,9 +39,7 @@ function PasswordField({ current = false }: { current?: boolean }) {
         minLength={current ? undefined : DEFAULT_MIN_PASSWORD_LENGTH}
         required
       />
-      {!current && (
-        <span className="text-sm font-normal">Use at least {DEFAULT_MIN_PASSWORD_LENGTH} characters.</span>
-      )}
+      {!current && <span className="text-sm font-normal">Use at least {DEFAULT_MIN_PASSWORD_LENGTH} characters.</span>}
     </label>
   );
 }
@@ -56,18 +54,16 @@ function EmailField() {
   );
 }
 
-function LinkSent({ email, retry, reset = false }: {
-  email: string;
-  retry: () => void;
-  reset?: boolean;
-}) {
+function LinkSent({ email, retry, reset = false }: { email: string; retry: () => void; reset?: boolean }) {
   return (
     <div className="space-y-4">
       <p role="status" className="wrap-anywhere">
-        Check <strong>{email}</strong> for a {reset ? "password reset" : "verification"} link.
-        Open the latest link in this browser{reset ? " within 10 minutes" : ""}.
+        Check <strong>{email}</strong> for a {reset ? "password reset" : "verification"} link. Open the latest link in
+        this browser{reset ? " within 10 minutes" : ""}.
       </p>
-      <Button variant="outline" onClick={retry}>Try again or use another email</Button>
+      <Button variant="outline" onClick={retry}>
+        Try again or use another email
+      </Button>
     </div>
   );
 }
@@ -92,8 +88,14 @@ function RequestReset() {
       <fieldset disabled={pending} className="grid gap-5">
         <p>Enter the email you used to register. We’ll send you a password reset link.</p>
         <EmailField />
-        {error && <p role="alert" className="text-rust">{error}</p>}
-        <Button type="submit" loadingLabel={pending && "Sending…"}>Send reset link</Button>
+        {error && (
+          <p role="alert" className="text-rust">
+            {error}
+          </p>
+        )}
+        <Button type="submit" loadingLabel={pending && "Sending…"}>
+          Send reset link
+        </Button>
       </fieldset>
     </form>
   );
@@ -139,8 +141,13 @@ function Credentials({ mode }: { mode: "login" | "signup" }) {
 
   return (
     <>
-      <Button variant="outline" className="w-full" disabled={pending} onClick={startGoogle}
-        loadingLabel={startingGoogle && "Please wait…"}>
+      <Button
+        variant="outline"
+        className="w-full"
+        disabled={pending}
+        onClick={startGoogle}
+        loadingLabel={startingGoogle && "Please wait…"}
+      >
         <FcGoogle aria-hidden size={20} /> Continue with Google
       </Button>
       <div className="flex items-center gap-4 text-sm text-ink/70">
@@ -150,9 +157,19 @@ function Credentials({ mode }: { mode: "login" | "signup" }) {
         <fieldset disabled={pending} className="grid gap-5">
           <EmailField />
           <PasswordField current={mode === "login"} />
-          {mode === "login" && <Link className={linkStyle} to="/forgot-password">Forgot password?</Link>}
-          {message && <p role="alert" className="text-rust">{message}</p>}
-          <Button type="submit" loadingLabel={emailPending && "Please wait…"}>{titles[mode]}</Button>
+          {mode === "login" && (
+            <Link className={linkStyle} to="/forgot-password">
+              Forgot password?
+            </Link>
+          )}
+          {message && (
+            <p role="alert" className="text-rust">
+              {message}
+            </p>
+          )}
+          <Button type="submit" loadingLabel={emailPending && "Please wait…"}>
+            {titles[mode]}
+          </Button>
         </fieldset>
       </form>
     </>
@@ -162,7 +179,9 @@ function Credentials({ mode }: { mode: "login" | "signup" }) {
 function LinkError({ message, signup = false }: { message: string; signup?: boolean }) {
   return (
     <>
-      <p role="alert" className="text-rust">{message}</p>
+      <p role="alert" className="text-rust">
+        {message}
+      </p>
       <Button asChild>
         <Link to={signup ? "/signup" : "/forgot-password"}>Request a new link</Link>
       </Button>
@@ -194,7 +213,11 @@ function ResetPassword({ emailCode }: { emailCode: string }) {
       }}
     >
       <PasswordField />
-      {error && <p role="alert" className="text-rust">{error}</p>}
+      {error && (
+        <p role="alert" className="text-rust">
+          {error}
+        </p>
+      )}
       <Button loadingLabel={state.pending && "Saving…"}>Save password and sign in</Button>
     </form>
   );
@@ -206,9 +229,11 @@ function AccountForm({ mode }: { mode: Mode }) {
   if (mode === "forgot") return <RequestReset />;
   if (mode === "login" || mode === "signup") return <Credentials key={mode} mode={mode} />;
   if (!emailCode) return <LinkError signup={mode === "validate"} message="This link is incomplete." />;
-  return mode === "validate"
-    ? <ValidateEmail key={emailCode} emailCode={emailCode} />
-    : <ResetPassword key={emailCode} emailCode={emailCode} />;
+  return mode === "validate" ? (
+    <ValidateEmail key={emailCode} emailCode={emailCode} />
+  ) : (
+    <ResetPassword key={emailCode} emailCode={emailCode} />
+  );
 }
 
 export default function AccountPage({ mode }: { mode: Mode }) {
@@ -218,9 +243,16 @@ export default function AccountPage({ mode }: { mode: Mode }) {
       <AccountForm mode={mode} />
       <p className="border-t border-ink/15 pt-5 text-center">
         {mode === "login" ? (
-          <>New to Zen? <Link className={linkStyle} to="/signup">Sign up</Link></>
+          <>
+            New to Zen?{" "}
+            <Link className={linkStyle} to="/signup">
+              Sign up
+            </Link>
+          </>
         ) : (
-          <Link className={linkStyle} to="/login">Back to sign in</Link>
+          <Link className={linkStyle} to="/login">
+            Back to sign in
+          </Link>
         )}
       </p>
     </section>

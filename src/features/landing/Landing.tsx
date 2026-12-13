@@ -23,15 +23,18 @@ export default function Landing() {
             Yoga and Pilates <span className="text-rust">at your pace.</span>
           </h1>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/80">
-            Learn a new pose or refine a familiar movement. Zen uses your camera
-            to give you live feedback on your form.
+            Learn a new pose or refine a familiar movement. Zen uses your camera to give you live feedback on your form.
           </p>
           <div className="mt-8 flex flex-wrap gap-3 max-sm:[&_a]:px-4">
             <Button asChild>
-              <Link to={tutorials.path}><RiPlayCircleLine aria-hidden size={20} /> Browse tutorials</Link>
+              <Link to={tutorials.path}>
+                <RiPlayCircleLine aria-hidden size={20} /> Browse tutorials
+              </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to={about.path}>About Zen <RiArrowRightLine aria-hidden size={18} /></Link>
+              <Link to={about.path}>
+                About Zen <RiArrowRightLine aria-hidden size={18} />
+              </Link>
             </Button>
           </div>
           <p className="mt-4 text-sm text-ink/75">Watch tutorials without an account or camera.</p>
@@ -57,20 +60,24 @@ export default function Landing() {
         <div>
           <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">The research behind Zen</h2>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink/80">
-            When you practice at home, how can you tell if your pose matches the one on screen?
-            Our team at the Albertian Institute of Science and Technology in Kochi explored
-            that question with a webcam and computer vision.
+            When you practice at home, how can you tell if your pose matches the one on screen? Our team at the
+            Albertian Institute of Science and Technology in Kochi explored that question with a webcam and computer
+            vision.
           </p>
           <p className="mt-4 max-w-lg leading-relaxed text-ink/80">
-            In our 2022 study, we used MoveNet to locate 17 points on the body and trained
-            a model to recognize Yoga poses from their positions. For Pilates, we used
-            MediaPipe to measure changes in joint angles and count repetitions.
+            In our 2022 study, we used MoveNet to locate 17 points on the body and trained a model to recognize Yoga
+            poses from their positions. For Pilates, we used MediaPipe to measure changes in joint angles and count
+            repetitions.
           </p>
         </div>
         <div className="border-l-4 border-peach pl-6 sm:pl-8">
-          <p className="text-sm font-bold text-rust">Journal of Tianjin University Science and Technology · June 2022</p>
+          <p className="text-sm font-bold text-rust">
+            Journal of Tianjin University Science and Technology · June 2022
+          </p>
           <p className="my-4 text-xl leading-snug font-bold text-balance sm:text-2xl">
-            <cite className="not-italic">Computer-Assisted Training System for Yoga and Pilates Using Computer Vision Methods</cite>
+            <cite className="not-italic">
+              Computer-Assisted Training System for Yoga and Pilates Using Computer Vision Methods
+            </cite>
           </p>
           <ExternalLink
             href={researchUrl}
@@ -93,13 +100,15 @@ export default function Landing() {
         <div>
           <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Ready for your first session?</h2>
           <p className="mt-2 max-w-xl leading-relaxed text-ink/80">
-            Set up your phone or computer so your whole body fits in the frame.
-            You can try a lesson without creating an account.
+            Set up your phone or computer so your whole body fits in the frame. You can try a lesson without creating an
+            account.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Button asChild>
-            <Link to={learn.path}>Choose a lesson <RiArrowRightLine aria-hidden size={18} /></Link>
+            <Link to={learn.path}>
+              Choose a lesson <RiArrowRightLine aria-hidden size={18} />
+            </Link>
           </Button>
           <Button asChild variant="outline">
             <Link to={userGuide.path}>User guide</Link>

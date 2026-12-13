@@ -53,7 +53,8 @@ function LessonSession({ accountId, steps, target }: LessonSessionProps) {
     if (started) discardGuestResult();
   }, [started]);
   const [{ completed, count }, setLesson] = useState<{ completed: Completion[]; count: number }>({
-    completed: [], count: 0,
+    completed: [],
+    count: 0,
   });
   const index = completed.length;
   const movement = steps[index];
@@ -80,21 +81,29 @@ function LessonSession({ accountId, steps, target }: LessonSessionProps) {
       step={target ? `${label} ${index + 1} of ${steps.length}` : undefined}
       count={target ? `${count} / ${target}` : count}
       onEarn={advance}
-      startAction={!started && <Button variant="accent" onClick={() => setStarted(true)}>Open camera</Button>}
+      startAction={
+        !started && (
+          <Button variant="accent" onClick={() => setStarted(true)}>
+            Open camera
+          </Button>
+        )
+      }
       headerAction={
         <Button asChild variant="outline" className="shrink-0 px-3">
-          <Link to={learn.path}><RiArrowLeftLine aria-hidden /> Back to Learn</Link>
+          <Link to={learn.path}>
+            <RiArrowLeftLine aria-hidden /> Back to Learn
+          </Link>
         </Button>
       }
-      progressAction={target ? (
-        <p className="text-sm font-bold sm:ml-auto">
-          {next ? `Up next: ${next.name}` : "Final movement"}
-        </p>
-      ) : (
-        <Button className="w-full sm:ml-auto sm:w-auto" disabled={count < 1} onClick={() => advance("complete")}>
-          Mark as complete
-        </Button>
-      )}
+      progressAction={
+        target ? (
+          <p className="text-sm font-bold sm:ml-auto">{next ? `Up next: ${next.name}` : "Final movement"}</p>
+        ) : (
+          <Button className="w-full sm:ml-auto sm:w-auto" disabled={count < 1} onClick={() => advance("complete")}>
+            Mark as complete
+          </Button>
+        )
+      }
     />
   );
 }
@@ -110,7 +119,7 @@ function LessonResults({ owner, completed, guided }: ResultsProps) {
       kind: guided ? "guided" : "individual",
       results: completed.map(({ movement, count }) => ({ movementId: movement.id, count })),
     } satisfies LessonCompletion,
-    stepTimes: completed.map(step => step.completedAt.getTime()),
+    stepTimes: completed.map((step) => step.completedAt.getTime()),
   }));
 
   useEffect(() => {
@@ -140,13 +149,17 @@ function SaveCompletion({ owner, completion }: { owner: Id<"users">; completion:
   if (status === "saving") {
     return (
       <Loader>
-        {isWebSocketConnected ? "Saving to Learn history…" : "Keep this page open while Zen reconnects to save your progress."}
+        {isWebSocketConnected
+          ? "Saving to Learn history…"
+          : "Keep this page open while Zen reconnects to save your progress."}
       </Loader>
     );
   }
   return (
     <>
-      {status === "saved" ? <p role="status">Saved to your Learn history.</p> : (
+      {status === "saved" ? (
+        <p role="status">Saved to your Learn history.</p>
+      ) : (
         <p role="alert" className="text-rust">
           {status === "failed"
             ? "We couldn’t confirm the save. Check your connection and try again."
@@ -155,8 +168,14 @@ function SaveCompletion({ owner, completion }: { owner: Id<"users">; completion:
       )}
       <div className="mt-4 flex flex-wrap justify-center gap-3">
         {status === "failed" && <Button onClick={() => setStatus("saving")}>Retry save</Button>}
-        {status === "saved" && <Button asChild><Link to={learnHistoryPath}>View Learn history</Link></Button>}
-        <Button asChild variant="outline"><Link to={learn.path}>Back to Learn</Link></Button>
+        {status === "saved" && (
+          <Button asChild>
+            <Link to={learnHistoryPath}>View Learn history</Link>
+          </Button>
+        )}
+        <Button asChild variant="outline">
+          <Link to={learn.path}>Back to Learn</Link>
+        </Button>
       </div>
     </>
   );
