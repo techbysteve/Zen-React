@@ -183,7 +183,7 @@ function Footer() {
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-5 text-xs text-white/75 sm:text-sm">
           <p>© {new Date().getFullYear()} Zen</p>
           <p className="flex items-center gap-1.5">
-            Made in Kerala <RiHeartFill aria-hidden className="text-peach" />
+            Made in Keralam <RiHeartFill aria-hidden className="text-peach" />
           </p>
         </div>
       </div>

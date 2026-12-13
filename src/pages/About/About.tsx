@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { RiArrowRightLine, RiPlayCircleLine } from "react-icons/ri";
 import lotus from "../../assets/lotus.png";
+import { ExternalLink } from "../../components/ExternalLink";
 import { Button } from "../../components/ui/button";
 import { userGuide } from "../../navigation";
 
@@ -61,7 +62,7 @@ export default function About() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild>
-              <a href="https://youtu.be/HMg_S0wZCpE"><RiPlayCircleLine aria-hidden size={20} /> Watch demo</a>
+              <ExternalLink href="https://youtu.be/HMg_S0wZCpE"><RiPlayCircleLine aria-hidden size={20} /> Watch demo</ExternalLink>
             </Button>
             <Button asChild variant="outline">
               <Link to={userGuide.path}>User guide <RiArrowRightLine aria-hidden /></Link>
@@ -95,14 +96,14 @@ export default function About() {
                 <p className="text-sm text-ink/75">{role}</p>
                 <div className="flex flex-wrap gap-x-4">
                   {Object.entries(links).map(([label, href]) => (
-                    <a
+                    <ExternalLink
                       key={label}
                       href={href}
                       aria-label={`${label} for ${name}`}
                       className="py-2 text-sm font-bold text-rust hover:underline"
                     >
                       {label}
-                    </a>
+                    </ExternalLink>
                   ))}
                 </div>
               </div>
@@ -114,11 +115,11 @@ export default function About() {
       <footer className="mt-12 border-t border-ink/15 pt-8 text-sm leading-loose [&_a]:underline">
         <h2 className="text-lg font-extrabold">Artwork credits</h2>
         <p>
-          Flaticon icons by <a href="https://www.flaticon.com/free-icons/excercise">monkik</a> (exercise),{" "}
-          Freepik (<a href="https://www.flaticon.com/free-icons/lotus">lotus</a> and{" "}
-          <a href="https://www.flaticon.com/free-icons/resistance-band">resistance band</a>), and{" "}
-          <a href="https://www.flaticon.com/free-icons/rotate">Pixel perfect</a> (rotate).
-          Illustration by <a href="https://www.freepik.com/vectors/no-connection">storyset on Freepik</a>.
+          Flaticon icons by <ExternalLink href="https://www.flaticon.com/free-icons/excercise">monkik</ExternalLink> (exercise),{" "}
+          Freepik (<ExternalLink href="https://www.flaticon.com/free-icons/lotus">lotus</ExternalLink> and{" "}
+          <ExternalLink href="https://www.flaticon.com/free-icons/resistance-band">resistance band</ExternalLink>), and{" "}
+          <ExternalLink href="https://www.flaticon.com/free-icons/rotate">Pixel perfect</ExternalLink> (rotate).
+          Illustration by <ExternalLink href="https://www.freepik.com/vectors/no-connection">storyset on Freepik</ExternalLink>.
         </p>
       </footer>
     </article>

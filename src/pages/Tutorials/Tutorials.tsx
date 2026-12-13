@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { RiCloseLine, RiExternalLinkLine, RiPlayFill, RiSearchLine } from "react-icons/ri";
+import { ExternalLink } from "../../components/ExternalLink";
 import { Button } from "../../components/ui/button";
 import { Dialog } from "../../components/ui/dialog";
 import { Input } from "../../components/ui/input";
@@ -102,12 +103,12 @@ function VideoPlayer({ tutorial, onClose }: { tutorial: Tutorial; onClose: () =>
         allow="encrypted-media; picture-in-picture; fullscreen"
         allowFullScreen
       />
-      <a
+      <ExternalLink
         className="mt-3 inline-flex items-center gap-2 font-bold text-rust hover:underline"
         href={`https://youtu.be/${tutorial.videoId}`}
       >
         Watch on YouTube <RiExternalLinkLine aria-hidden />
-      </a>
+      </ExternalLink>
     </Dialog>
   );
 }

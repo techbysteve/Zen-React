@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { RiArrowRightLine, RiArrowRightUpLine, RiDoubleQuotesL, RiPlayCircleLine } from "react-icons/ri";
 import yoga from "../../assets/5184243.jpg";
+import { ExternalLink } from "../../components/ExternalLink";
 import { Button } from "../../components/ui/button";
 import { about, dashboard, learn, practice, tutorials, userGuide } from "../../navigation";
 import { FeedbackExample } from "./FeedbackExample";
@@ -71,12 +72,12 @@ export default function Landing() {
           <p className="my-4 text-xl leading-snug font-bold text-balance sm:text-2xl">
             <cite className="not-italic">Computer-Assisted Training System for Yoga and Pilates Using Computer Vision Methods</cite>
           </p>
-          <a
+          <ExternalLink
             href={researchUrl}
             className="inline-flex min-h-11 items-center gap-2 font-bold underline decoration-peach decoration-2 underline-offset-4 hover:text-rust"
           >
             Read the paper <RiArrowRightUpLine aria-hidden size={20} />
-          </a>
+          </ExternalLink>
         </div>
       </section>
 
