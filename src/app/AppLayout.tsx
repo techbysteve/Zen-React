@@ -180,7 +180,7 @@ function Footer() {
   );
 }
 
-export function AppShell({ account }: { account?: Account }) {
+export function AppLayout({ account }: { account?: Account }) {
   const { pathname, hash } = useLocation();
   const navigation = useNavigationType();
   const previousPath = useRef(pathname);

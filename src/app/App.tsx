@@ -4,7 +4,7 @@ import { ConvexAuthProvider, useAuthActions } from "@convex-dev/auth/react";
 import { ConvexReactClient, useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import notFoundImage from "./rip.jpg";
-import { AppShell } from "./AppShell";
+import { AppLayout } from "./AppLayout";
 import type { Account } from "../features/account/account";
 import { PageLoader } from "../shared/ui/PageLoader";
 import { Button } from "../shared/ui/button";
@@ -90,7 +90,7 @@ function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
   const loadingAccount = <PageLoader>Loading account…</PageLoader>;
   return (
     <Routes>
-      <Route element={<AppShell account={account} />}>
+      <Route element={<AppLayout account={account} />}>
         <Route index element={<Landing />} />
         <Route path={about.path} element={<About />} />
         <Route path="aboutus" element={<Navigate to={about.path} replace />} />
