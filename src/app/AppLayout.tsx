@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router-dom";
-import { RiArrowRightUpLine, RiCloseLine, RiHeartFill, RiMenu3Line, RiUserLine } from "react-icons/ri";
+import { RiAndroidFill, RiArrowRightUpLine, RiCloseLine, RiHeartFill, RiMenu3Line, RiUserLine } from "react-icons/ri";
 import type { Account } from "../features/account/account";
 import { about, dashboard, learn, practice, tutorials, userGuide } from "./navigation";
 import logo from "./logo.png";
@@ -144,6 +144,26 @@ function Navigation({ account }: { account?: Account }) {
   );
 }
 
+function detectAndroidApp() {
+  if (typeof document === "undefined") return false;
+
+  // Only the initial TWA launch carries the package referrer. Keep it across reloads in this tab.
+  const fromZen = /^android-app:\/\/app\.zen\.twa(?:\/|$)/.test(document.referrer);
+  const key = "zen.androidApp";
+  try {
+    if (fromZen) sessionStorage.setItem(key, "1");
+    return fromZen || sessionStorage.getItem(key) === "1";
+  } catch {
+    return fromZen;
+  }
+}
+
+const androidApp = {
+  label: "Android APK",
+  href: "https://github.com/techbysteve/Zen-React/releases/latest/download/app-release-signed.apk",
+};
+const footerLinks = [learn, practice, tutorials, ...(detectAndroidApp() ? [] : [androidApp]), about];
+
 function Footer() {
   return (
     <footer className="mt-8 bg-ink text-white">
@@ -156,11 +176,22 @@ function Footer() {
             aria-label="Footer"
             className="grid w-full grid-cols-3 items-center text-center text-sm font-semibold sm:flex sm:w-auto sm:gap-6"
           >
-            {mainLinks.map(({ label, path }) => (
-              <Link key={path} to={path} className="py-3 transition-colors hover:text-peach">
-                {label}
-              </Link>
-            ))}
+            {footerLinks.map((link) =>
+              "href" in link ? (
+                <ExternalLink
+                  key={link.href}
+                  href={link.href}
+                  aria-label="Download Android APK"
+                  className="inline-flex items-center justify-center gap-1 py-3 text-white hover:underline"
+                >
+                  <RiAndroidFill aria-hidden size={16} /> {link.label}
+                </ExternalLink>
+              ) : (
+                <Link key={link.path} to={link.path} className="py-3 transition-colors hover:text-peach">
+                  {link.label}
+                </Link>
+              ),
+            )}
             <ExternalLink
               href="https://github.com/techbysteve/Zen-React"
               className="inline-flex items-center justify-center gap-1 py-3 text-peach hover:underline"
