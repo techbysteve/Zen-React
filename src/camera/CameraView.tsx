@@ -1,5 +1,6 @@
 import { useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../components/ui/button";
+import { Loader } from "../components/ui/loader";
 
 type Detector<Target, Result> = {
   detect: (video: HTMLVideoElement, target: Target) => Promise<Result | null>;
@@ -147,7 +148,9 @@ export function CameraView<Target, Result>({ target, loadDetector, onFrame }: Ca
       {status !== "ready" && (
         <div className="relative max-w-sm rounded-2xl bg-ink/90 p-5 text-center">
           {status === "requesting" || status === "loading" ? (
-            <p role="status">{status === "requesting" ? "Allow camera access to start." : "Loading live feedback…"}</p>
+            <Loader variant="inverse">
+              {status === "requesting" ? "Allow camera access to start." : "Loading live feedback…"}
+            </Loader>
           ) : (
             <>
               <p role="alert">{errors[status]}</p>

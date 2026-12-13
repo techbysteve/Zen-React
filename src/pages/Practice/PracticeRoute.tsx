@@ -3,6 +3,7 @@ import { useConvexConnectionState } from "convex/react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { LiveMovement } from "../../camera/LiveMovement";
 import { Button } from "../../components/ui/button";
+import { Loader } from "../../components/ui/loader";
 import { ActivitySummary } from "../../movements/ActivitySummary";
 import { movements, sequenceMovements, type Movement } from "../../movements/catalog";
 import { discardGuestResult, keepGuestResult } from "../../movements/guestResult";
@@ -137,10 +138,10 @@ function SessionActions({ status, online, retry, newSession }: SessionActionsPro
 function SavingSession() {
   const { isWebSocketConnected } = useConvexConnectionState();
   return (
-    <p role="status">
+    <Loader>
       {isWebSocketConnected
         ? "Saving your session…"
         : "Waiting for a connection. Keep this page open while Zen reconnects to save your session."}
-    </p>
+    </Loader>
   );
 }

@@ -40,7 +40,7 @@ export function ActivitySummary({ result, children }: { result: ActivityResult; 
   const { title, subtitle, details, results } = describeResult(result);
   return (
     <section className="mx-auto max-w-lg px-5 py-12 text-center sm:py-16">
-      <RiCheckboxCircleLine aria-hidden size={56} className="mx-auto text-emerald-700" />
+      <RiCheckboxCircleLine aria-hidden size={56} className="completion-mark mx-auto text-emerald-700" />
       <h1 className="mt-4 text-3xl font-extrabold" tabIndex={-1} ref={focusTitle}>{title}</h1>
       <p className="mt-2 font-bold text-rust">{subtitle}</p>
       {details}

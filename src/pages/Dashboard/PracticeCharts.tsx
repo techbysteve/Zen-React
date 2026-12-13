@@ -1,8 +1,15 @@
-import { Bar, BarChart, CartesianGrid, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, matchByDataKey, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { disciplines, type Discipline } from "../../movements/levels";
 import { disciplineColors, formatDuration, type activityForPeriod } from "./activity";
 
 type Activity = ReturnType<typeof activityForPeriod>;
+type ChartProps = { activity: Activity; animate: boolean };
+
+const chartMotion = {
+  animationDuration: 600,
+  animationEasing: "ease",
+} as const;
+const matchDay = matchByDataKey("date");
 
 const tick = { fontSize: 12, fill: "#75646e", fontWeight: 600 };
 const dateLabel = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
@@ -17,7 +24,7 @@ function Key({ discipline }: { discipline: Discipline }) {
   );
 }
 
-function DailyTime({ daily, duration, activeDays }: Activity) {
+function DailyTime({ activity: { daily, duration, activeDays }, animate }: ChartProps) {
   const unit = daily.every(day => day.Yoga + day.Pilates < 60_000) ? 1000 : 60_000;
   const data = daily.map(day => ({ ...day, Yoga: day.Yoga / unit, Pilates: day.Pilates / unit }));
 
@@ -49,7 +56,8 @@ function DailyTime({ daily, duration, activeDays }: Activity) {
               itemStyle={{ color: "var(--color-ink)", paddingBottom: 0 }} />
             {disciplines.map(discipline => (
               <Bar key={discipline} dataKey={discipline} stackId="time" fill={disciplineColors[discipline]}
-                maxBarSize={36} radius={[6, 6, 0, 0]} isAnimationActive={false} />
+                maxBarSize={36} radius={[6, 6, 0, 0]} animationMatchBy={matchDay}
+                isAnimationActive={animate ? "auto" : false} {...chartMotion} />
             ))}
           </BarChart>
         </ResponsiveContainer>
@@ -58,7 +66,7 @@ function DailyTime({ daily, duration, activeDays }: Activity) {
   );
 }
 
-function SessionMix({ counts, daily }: Activity) {
+function SessionMix({ activity: { counts, daily }, animate }: ChartProps) {
   const total = counts.Yoga + counts.Pilates;
   const slices = disciplines.map(name => ({ name, count: counts[name], fill: disciplineColors[name] }));
   return (
@@ -79,7 +87,8 @@ function SessionMix({ counts, daily }: Activity) {
               <PieChart accessibilityLayer={false}>
                 <Pie data={slices} dataKey="count" nameKey="name" startAngle={90} endAngle={-270}
                   innerRadius="74%" outerRadius="100%" stroke="none" paddingAngle={4}
-                  cornerRadius={5} isAnimationActive={false} />
+                  cornerRadius={5} animationBegin={50}
+                  isAnimationActive={animate ? "auto" : false} {...chartMotion} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -104,7 +113,7 @@ function SessionMix({ counts, daily }: Activity) {
   );
 }
 
-export function PracticeCharts({ activity }: { activity: Activity }) {
+export function PracticeCharts({ activity, animate }: ChartProps) {
   if (!activity.activeDays) {
     return (
       <p className="rounded-3xl bg-orange-50 px-6 py-12 text-center font-semibold lg:col-span-2">
@@ -114,8 +123,8 @@ export function PracticeCharts({ activity }: { activity: Activity }) {
   }
   return (
     <>
-      <DailyTime {...activity} />
-      <SessionMix {...activity} />
+      <DailyTime activity={activity} animate={animate} />
+      <SessionMix activity={activity} animate={animate} />
     </>
   );
 }

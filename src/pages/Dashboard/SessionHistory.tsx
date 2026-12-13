@@ -1,4 +1,5 @@
-import { LuChevronDown, LuDumbbell, LuFlower2 } from "react-icons/lu";
+import { LuChevronDown, LuDumbbell } from "react-icons/lu";
+import { PiFlowerLotusBold } from "react-icons/pi";
 import { Button } from "../../components/ui/button";
 import { MovementResults, resultsForDiscipline } from "../../movements/ActivitySummary";
 import { progressUnits } from "../../movements/levels";
@@ -10,14 +11,14 @@ function SessionRow({ summary }: { summary: SessionSummary }) {
   const results = resultsForDiscipline(totals, discipline);
   const count = results.reduce((sum, result) => sum + result.count, 0);
   const yoga = discipline === "Yoga";
-  const Icon = yoga ? LuFlower2 : LuDumbbell;
+  const Icon = yoga ? PiFlowerLotusBold : LuDumbbell;
 
   return (
     <li>
       <details className="group">
-        <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto_auto] items-center gap-x-3 py-4 sm:grid-cols-[auto_1fr_auto_auto] sm:gap-x-4 [&::-webkit-details-marker]:hidden">
-          <span className={`grid size-10 place-items-center rounded-full max-sm:hidden ${yoga ? "bg-orange-100 text-rust" : "bg-violet-100 text-violet-800"}`}>
-            <Icon aria-hidden size={21} />
+        <summary className="grid cursor-pointer list-none grid-cols-[auto_1fr_auto_auto] items-center gap-x-2 py-4 sm:gap-x-4 [&::-webkit-details-marker]:hidden">
+          <span className={`grid size-8 place-items-center rounded-full sm:size-10 ${yoga ? "bg-orange-100 text-rust" : "bg-violet-100 text-violet-800"}`}>
+            <Icon aria-hidden className="size-5 sm:size-6" />
           </span>
           <span>
             <span className="block font-extrabold group-hover:text-rust">{discipline}</span>
@@ -31,7 +32,7 @@ function SessionRow({ summary }: { summary: SessionSummary }) {
               {count} {progressUnits[discipline]}{count === 1 ? "" : "s"}
             </span>
           </span>
-          <LuChevronDown size={18} aria-hidden className="text-ink/60 group-open:rotate-180" />
+          <LuChevronDown size={18} aria-hidden className="session-chevron text-ink/60 group-open:rotate-180" />
         </summary>
         <div className="text-sm [&>ol]:mt-0 [&>ol]:mb-4">
           <MovementResults results={results} />
@@ -56,8 +57,8 @@ export function SessionHistory({ sessions, loading, onMore }: HistoryProps) {
         {sessions.map(summary => <SessionRow key={summary.sessionId} summary={summary} />)}
       </ol>
       {onMore && (
-        <Button className="mt-3 w-full" variant="outline" disabled={loading} onClick={onMore}>
-          {loading ? "Loading…" : "Load older sessions"}
+        <Button className="mt-3 w-full" variant="outline" loadingLabel={loading && "Loading…"} onClick={onMore}>
+          Load older sessions
         </Button>
       )}
     </section>

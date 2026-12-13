@@ -2,9 +2,11 @@ import { useState } from "react";
 import { generatePath, Link } from "react-router-dom";
 import { RiCameraLine, RiCloseLine } from "react-icons/ri";
 import { Button } from "../components/ui/button";
+import { Dialog } from "../components/ui/dialog";
 import { sequenceMovements, type Movement } from "../movements/catalog";
 import { movementReference } from "../movements/reference";
-import { disciplines, sequenceTargets, type Discipline } from "../movements/levels";
+import { DisciplineSwitch } from "../movements/DisciplineSwitch";
+import { sequenceTargets, type Discipline } from "../movements/levels";
 import { MovementSelector } from "../movements/MovementSelector";
 import { guidedSequences, individualLessonPath } from "../navigation";
 import { roundMs } from "../yoga/rounds";
@@ -34,20 +36,12 @@ export default function MovementCatalog({ practice, initialMovement }: CatalogPr
               : "Follow a guided sequence or learn one movement at your own pace."}
           </p>
         </div>
-        <div role="group" aria-label="Discipline" className="flex rounded-full bg-orange-50 p-1 max-sm:w-full">
-          {disciplines.map((option) => (
-            <Button
-              key={option}
-              type="button"
-              variant={option === discipline ? "default" : "outline"}
-              aria-pressed={option === discipline}
-              className="flex-1 border-0 px-8 text-base"
-              onClick={() => setDiscipline(option)}
-            >
-              {option}
-            </Button>
-          ))}
-        </div>
+        <DisciplineSwitch
+          label="Discipline"
+          value={discipline}
+          onChange={setDiscipline}
+          className="bg-orange-50 max-sm:w-full sm:[&>button]:px-8 text-base"
+        />
       </header>
 
       {!practice && (
@@ -103,10 +97,9 @@ function MovementDetails({ movement, practice, onClose }: MovementDetailsProps) 
   const { image, instructions } = movementReference(movement);
 
   return (
-    <dialog
-      ref={(dialog) => dialog?.showModal()}
+    <Dialog
       aria-labelledby="movement-title"
-      className="m-auto max-h-[92dvh] w-[min(94vw,56rem)] overscroll-contain rounded-3xl bg-white text-ink backdrop:bg-ink/75"
+      className="max-h-[92dvh] w-[min(94vw,56rem)] overscroll-contain rounded-3xl backdrop:bg-ink/75"
       onClose={onClose}
     >
       <form method="dialog" className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-white p-5 sm:px-8">
@@ -154,6 +147,6 @@ function MovementDetails({ movement, practice, onClose }: MovementDetailsProps) 
           </>
         )}
       </footer>
-    </dialog>
+    </Dialog>
   );
 }

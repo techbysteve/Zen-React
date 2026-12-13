@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { RiArrowRightLine, RiBookOpenLine } from "react-icons/ri";
 import { api } from "../../../convex/_generated/api";
 import { Button } from "../../components/ui/button";
+import { Loader } from "../../components/ui/loader";
 import { movements } from "../../movements/catalog";
 import { learn } from "../../navigation";
 import { historyDate } from "./activity";
@@ -11,7 +12,7 @@ const pageSize = 10;
 
 export function LearnHistory() {
   const { results, status, loadMore } = usePaginatedQuery(api.learn.history, {}, { initialNumItems: pageSize });
-  if (status === "LoadingFirstPage") return <p role="status">Loading Learn history…</p>;
+  if (status === "LoadingFirstPage") return <Loader className="flex-1">Loading Learn history…</Loader>;
 
   return (
     <section className="rounded-3xl border border-ink/15 p-5 sm:p-7">
@@ -54,8 +55,8 @@ export function LearnHistory() {
         </ol>
       )}
       {status !== "Exhausted" && (
-        <Button className="mt-3 w-full" variant="outline" disabled={status === "LoadingMore"} onClick={() => loadMore(pageSize)}>
-          {status === "LoadingMore" ? "Loading…" : "Load older completions"}
+        <Button className="mt-3 w-full" variant="outline" loadingLabel={status === "LoadingMore" && "Loading…"} onClick={() => loadMore(pageSize)}>
+          Load older completions
         </Button>
       )}
     </section>

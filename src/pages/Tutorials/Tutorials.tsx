@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { RiCloseLine, RiExternalLinkLine, RiPlayFill, RiSearchLine } from "react-icons/ri";
 import { Button } from "../../components/ui/button";
+import { Dialog } from "../../components/ui/dialog";
 import { Input } from "../../components/ui/input";
 import { tutorials } from "./catalog";
 
@@ -58,7 +59,7 @@ export default function Tutorials() {
             <button
               type="button"
               aria-haspopup="dialog"
-              className="group w-full cursor-pointer rounded-2xl text-left font-extrabold hover:text-rust sm:text-lg"
+              className="pressable group w-full cursor-pointer rounded-2xl text-left font-extrabold hover:text-rust sm:text-lg"
               onClick={() => setSelected(tutorial)}
             >
               <span className="relative mb-3 block aspect-[4/3] rounded-2xl bg-orange-50 sm:aspect-video">
@@ -85,10 +86,9 @@ export default function Tutorials() {
 
 function VideoPlayer({ tutorial, onClose }: { tutorial: Tutorial; onClose: () => void }) {
   return (
-    <dialog
-      ref={(dialog) => dialog?.showModal()}
+    <Dialog
       aria-labelledby="video-title"
-      className="m-auto w-[min(94vw,60rem)] rounded-2xl bg-white p-4 text-ink backdrop:bg-ink/80"
+      className="w-[min(94vw,60rem)] rounded-2xl p-4 backdrop:bg-ink/80"
       onClose={onClose}
     >
       <form method="dialog" className="mb-3 flex items-center justify-between gap-3">
@@ -108,6 +108,6 @@ function VideoPlayer({ tutorial, onClose }: { tutorial: Tutorial; onClose: () =>
       >
         Watch on YouTube <RiExternalLinkLine aria-hidden />
       </a>
-    </dialog>
+    </Dialog>
   );
 }

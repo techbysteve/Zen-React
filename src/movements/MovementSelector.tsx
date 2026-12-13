@@ -45,7 +45,7 @@ export function MovementSelector({ discipline, onSelect }: MovementSelectorProps
           <li key={movement.id}>
             <button
               type="button"
-              className="group w-full cursor-pointer rounded-2xl text-left"
+              className="pressable group w-full cursor-pointer rounded-2xl text-left"
               onClick={() => onSelect(movement)}
             >
               <span className="block aspect-[4/3] rounded-2xl bg-orange-50 p-4 transition-colors group-hover:bg-orange-100">

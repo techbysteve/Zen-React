@@ -13,6 +13,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../../../convex/_generated/api";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
+import { Loader } from "../../components/ui/loader";
 import { emailMessage, googleMessage } from "./messages";
 
 const titles = {
@@ -89,7 +90,7 @@ function RequestReset() {
         <p>Enter the email you used to register. We’ll send you a password reset link.</p>
         <EmailField />
         {error && <p role="alert" className="text-rust">{error}</p>}
-        <Button type="submit">{pending ? "Sending…" : "Send reset link"}</Button>
+        <Button type="submit" loadingLabel={pending && "Sending…"}>Send reset link</Button>
       </fieldset>
     </form>
   );
@@ -103,7 +104,8 @@ function Credentials({ mode }: { mode: "login" | "signup" }) {
   const [startingGoogle, setStartingGoogle] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState("");
-  const pending = login.pending || signup.pending || startingGoogle;
+  const emailPending = login.pending || signup.pending;
+  const pending = emailPending || startingGoogle;
   const message = error ?? (flowError ? googleMessage(flowError) : null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -134,7 +136,8 @@ function Credentials({ mode }: { mode: "login" | "signup" }) {
 
   return (
     <>
-      <Button variant="outline" className="w-full" disabled={pending} onClick={startGoogle}>
+      <Button variant="outline" className="w-full" disabled={pending} onClick={startGoogle}
+        loadingLabel={startingGoogle && "Please wait…"}>
         <FcGoogle aria-hidden size={20} /> Continue with Google
       </Button>
       <div className="flex items-center gap-4 text-sm text-ink/70">
@@ -146,7 +149,7 @@ function Credentials({ mode }: { mode: "login" | "signup" }) {
           <PasswordField current={mode === "login"} />
           {mode === "login" && <Link className={linkStyle} to="/forgot-password">Forgot password?</Link>}
           {message && <p role="alert" className="text-rust">{message}</p>}
-          <Button type="submit">{pending ? "Please wait…" : titles[mode]}</Button>
+          <Button type="submit" loadingLabel={emailPending && "Please wait…"}>{titles[mode]}</Button>
         </fieldset>
       </form>
     </>
@@ -167,14 +170,14 @@ function LinkError({ message, signup = false }: { message: string; signup?: bool
 function ValidateEmail({ emailCode }: { emailCode: string }) {
   const state = useCompleteSignUpWithEmailPassword(api.auth, { emailCode });
   if (state.status === "error") return <LinkError signup message={emailMessage(state.userError)} />;
-  return <p role="status">Verifying your email…</p>;
+  return <Loader className="py-6">Verifying your email…</Loader>;
 }
 
 function ResetPassword({ emailCode }: { emailCode: string }) {
   const state = useCompletePasswordRecovery(api.auth, { emailCode });
   const [error, setError] = useState("");
   if (state.status === "error") return <LinkError message={emailMessage(state.userError)} />;
-  if (state.status !== "ready") return <p role="status">Checking your reset link…</p>;
+  if (state.status !== "ready") return <Loader className="py-6">Checking your reset link…</Loader>;
 
   return (
     <form
@@ -189,7 +192,7 @@ function ResetPassword({ emailCode }: { emailCode: string }) {
     >
       <PasswordField />
       {error && <p role="alert" className="text-rust">{error}</p>}
-      <Button disabled={state.pending}>{state.pending ? "Saving…" : "Save password and sign in"}</Button>
+      <Button loadingLabel={state.pending && "Saving…"}>Save password and sign in</Button>
     </form>
   );
 }

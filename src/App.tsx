@@ -1,23 +1,24 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, useState } from "react";
 import { Link, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { ConvexAuthProvider, useAuthActions } from "@convex-dev/auth/react";
 import { ConvexReactClient, useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { AppShell, type Account } from "./components/AppShell";
+import { PageLoader } from "./components/PageLoader";
 import { Button } from "./components/ui/button";
 import { useGuestResult } from "./movements/guestResult";
 import { about, dashboard, guestResultPath, guidedSequences, individualLessonPath, learn, practice, practiceLevels, tutorials, userGuide } from "./navigation";
-import { usePracticeSession, type SavePractice } from "./pages/Practice/session";
+import About from "./pages/About/About";
 import GuestResultPage from "./pages/GuestResultPage";
 import Landing from "./pages/Landing/Landing";
+import { usePracticeSession, type SavePractice } from "./pages/Practice/session";
+import Tutorials from "./pages/Tutorials/Tutorials";
+import UserGuide from "./pages/UserGuide/UserGuide";
 
 const LegacyStyles = lazy(() => import("./legacy/LegacyStyles"));
-const About = lazy(() => import("./pages/About/About"));
-const Tutorials = lazy(() => import("./pages/Tutorials/Tutorials"));
 const LessonRoute = lazy(() => import("./pages/Learn/LessonRoute"));
 const PracticeRoute = lazy(() => import("./pages/Practice/PracticeRoute"));
 const MovementCatalog = lazy(() => import("./pages/MovementCatalog"));
-const UserGuide = lazy(() => import("./pages/UserGuide/UserGuide"));
 const AccountPage = lazy(() => import("./pages/Account/AccountPage"));
 const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard"));
 const FourOhFour = lazy(() => import("./pages/FourOhFour/FourOhFour"));
@@ -70,52 +71,50 @@ type AppRoutesProps = {
 
 function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
   const practiceSession = usePracticeSession(account?.id, savePractice);
-  const loadingAccount = <p role="status" className="p-6">Loading account…</p>;
+  const loadingAccount = <PageLoader>Loading account…</PageLoader>;
   return (
-    <Suspense fallback={<p role="status" className="p-6">Loading Zen…</p>}>
-      <Routes>
-        <Route element={<AppShell account={account} />}>
-          <Route index element={<Landing />} />
-          <Route path={about.path} element={<About />} />
-          <Route path="aboutus" element={<Navigate to={about.path} replace />} />
-          <Route path={tutorials.path} element={<Tutorials />} />
-          <Route path={userGuide.path} element={<UserGuide />} />
-          <Route path={learn.path} element={<MovementCatalog />} />
-          <Route path={guestResultPath} element={loading ? loadingAccount : <GuestResultPage account={account} />} />
-          <Route element={<ActivitySession accountId={account?.id} />}>
-            <Route element={loading ? loadingAccount : <Outlet />}>
-              <Route path={individualLessonPath} element={<LessonRoute accountId={account?.id} />} />
-              {guidedSequences.map((sequence) => (
-                <Route key={sequence.path} path={sequence.path} element={<LessonRoute accountId={account?.id} sequence={sequence} />} />
-              ))}
-            </Route>
-            <Route element={loading && !practiceSession.session ? loadingAccount : <Outlet />}>
-              <Route path={practice.path} element={<PracticeRoute {...practiceSession} />} />
-              {practiceLevels.map((level) => (
-                <Route key={level.path} path={level.path} element={<PracticeRoute {...practiceSession} level={level} />} />
-              ))}
-            </Route>
+    <Routes>
+      <Route element={<AppShell account={account} />}>
+        <Route index element={<Landing />} />
+        <Route path={about.path} element={<About />} />
+        <Route path="aboutus" element={<Navigate to={about.path} replace />} />
+        <Route path={tutorials.path} element={<Tutorials />} />
+        <Route path={userGuide.path} element={<UserGuide />} />
+        <Route path={learn.path} element={<MovementCatalog />} />
+        <Route path={guestResultPath} element={loading ? loadingAccount : <GuestResultPage account={account} />} />
+        <Route element={<ActivitySession accountId={account?.id} />}>
+          <Route element={loading ? loadingAccount : <Outlet />}>
+            <Route path={individualLessonPath} element={<LessonRoute accountId={account?.id} />} />
+            {guidedSequences.map((sequence) => (
+              <Route key={sequence.path} path={sequence.path} element={<LessonRoute accountId={account?.id} sequence={sequence} />} />
+            ))}
           </Route>
-          <Route element={<LegacyStyles />}>
-            <Route path="*" element={<FourOhFour />} />
-          </Route>
-          <Route element={client ? <Outlet /> : <Unavailable />}>
-            <Route element={<AccountRoutes account={account} />}>
-              <Route path="login" element={<AccountPage mode="login" />} />
-              <Route path="signup" element={<AccountPage mode="signup" />} />
-              <Route path="forgot-password" element={<AccountPage mode="forgot" />} />
-              <Route path="validate-email" element={<AccountPage mode="validate" />} />
-              <Route path="reset-password" element={<AccountPage mode="reset" />} />
-            </Route>
-            <Route path={dashboard.path} element={
-              loading ? loadingAccount
-                : account ? <Dashboard key={account.id} />
-                : <Navigate to="/login" replace />
-            } />
+          <Route element={loading && !practiceSession.session ? loadingAccount : <Outlet />}>
+            <Route path={practice.path} element={<PracticeRoute {...practiceSession} />} />
+            {practiceLevels.map((level) => (
+              <Route key={level.path} path={level.path} element={<PracticeRoute {...practiceSession} level={level} />} />
+            ))}
           </Route>
         </Route>
-      </Routes>
-    </Suspense>
+        <Route element={<LegacyStyles />}>
+          <Route path="*" element={<FourOhFour />} />
+        </Route>
+        <Route element={client ? <Outlet /> : <Unavailable />}>
+          <Route element={<AccountRoutes account={account} />}>
+            <Route path="login" element={<AccountPage mode="login" />} />
+            <Route path="signup" element={<AccountPage mode="signup" />} />
+            <Route path="forgot-password" element={<AccountPage mode="forgot" />} />
+            <Route path="validate-email" element={<AccountPage mode="validate" />} />
+            <Route path="reset-password" element={<AccountPage mode="reset" />} />
+          </Route>
+          <Route path={dashboard.path} element={
+            loading ? loadingAccount
+              : account ? <Dashboard key={account.id} />
+              : <Navigate to="/login" replace />
+          } />
+        </Route>
+      </Route>
+    </Routes>
   );
 }
 

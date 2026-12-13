@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { RiArrowRightUpLine, RiCloseLine, RiHeartFill, RiMenu3Line } from "react-icons/ri";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router-dom";
+import { RiArrowRightUpLine, RiCloseLine, RiHeartFill, RiMenu3Line, RiUserLine } from "react-icons/ri";
 import type { Id } from "../../convex/_generated/dataModel";
 import { about, dashboard, learn, practice, tutorials, userGuide } from "../navigation";
 import logo from "../assets/logo.png";
+import { PageLoader } from "./PageLoader";
 import { Button } from "./ui/button";
 
 export type Account = {
@@ -14,6 +15,61 @@ export type Account = {
 
 const mainLinks = [learn, practice, tutorials, userGuide, about];
 
+const dockAfter = 40;
+const hideAfter = 160;
+const scrollThreshold = 4;
+
+function Header({ account }: { account?: Account }) {
+  const { pathname } = useLocation();
+  const [mode, setMode] = useState<"floating" | "docked" | "hidden">("floating");
+
+  useEffect(() => {
+    let lastY = Math.max(0, window.scrollY);
+    setMode(lastY > dockAfter ? "docked" : "floating");
+    function onScroll() {
+      const y = Math.max(0, window.scrollY);
+      const delta = y - lastY;
+      // Accumulate small movements so trackpad noise won't reverse the animation.
+      if (y > hideAfter && Math.abs(delta) < scrollThreshold) return;
+      lastY = y;
+      if (y <= dockAfter) setMode("floating");
+      else if (y > hideAfter && delta > 0) setMode("hidden");
+      else setMode("docked");
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
+
+  return (
+    <header className="site-header" data-mode={mode}>
+      <div className="page-width">
+        <Navigation key={pathname} account={account} />
+      </div>
+    </header>
+  );
+}
+
+function AccountAvatar({ label }: { label: string }) {
+  const name = label === "Google account" ? "" : label.split("@", 1)[0];
+  const words = name.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu) ?? [];
+  const initials = words
+    .filter((_, index) => index === 0 || index === words.length - 1)
+    .map(word => Array.from(word)[0])
+    .join("")
+    .toUpperCase();
+
+  return (
+    <span
+      role="img"
+      aria-label={label ? `Signed in as ${label}` : "Signed in"}
+      className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-sm font-extrabold text-peach ring-1 ring-peach/30 ring-inset"
+    >
+      {initials || <RiUserLine aria-hidden size={20} />}
+    </span>
+  );
+}
+
 function Navigation({ account }: { account?: Account }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState(false);
@@ -23,7 +79,7 @@ function Navigation({ account }: { account?: Account }) {
   return (
     <nav
       aria-label="Main"
-      className="mx-auto grid max-w-240 grid-cols-[1fr_auto_auto] items-center gap-2 rounded-[34px] bg-ink py-2.5 pr-2.5 pl-5 text-white shadow-lg shadow-ink/10 lg:grid-cols-[auto_1fr_auto] lg:gap-4 lg:pr-3 lg:pl-8"
+      className="grid grid-cols-[1fr_auto_auto] items-center gap-2 rounded-[34px] bg-ink py-2.5 pr-2.5 pl-5 text-white shadow-lg shadow-ink/10 lg:grid-cols-[auto_1fr_auto] lg:gap-4 lg:pr-3 lg:pl-8"
       onKeyDown={(event) => {
         if (open && event.key === "Escape") {
           setOpen(false);
@@ -60,17 +116,17 @@ function Navigation({ account }: { account?: Account }) {
               key={path}
               to={path}
               onClick={() => setOpen(false)}
-              className="flex min-h-11 items-center rounded-full px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-white/90 transition-colors hover:bg-white/10 hover:text-white aria-[current=page]:bg-white aria-[current=page]:text-ink lg:min-h-10"
+              className="grid min-h-11 items-center rounded-full px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-white/90 hover:font-bold aria-[current=page]:bg-white aria-[current=page]:text-ink lg:min-h-10 lg:text-center"
             >
-              {label}
+              <span className="col-start-1 row-start-1">{label}</span>
+              {/* Reserve the bold width so adjacent links stay in place on hover. */}
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-bold">{label}</span>
             </NavLink>
           ))}
         </div>
         {account && (
           <div className="flex min-w-0 items-center justify-between gap-2 border-t border-white/15 pt-3 lg:justify-end lg:border-0 lg:pt-0">
-            <span className="truncate text-sm lg:max-w-24" title={account.label}>
-              {account.label}
-            </span>
+            <AccountAvatar label={account.label} />
             <Button
               variant="accent"
               className="shrink-0"
@@ -136,17 +192,27 @@ function Footer() {
 }
 
 export function AppShell({ account }: { account?: Account }) {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  const navigation = useNavigationType();
+  const previousPath = useRef(pathname);
+
+  useLayoutEffect(() => {
+    if (navigation === "PUSH" && pathname !== previousPath.current && !hash) {
+      window.scrollTo(0, 0);
+    }
+    previousPath.current = pathname;
+  }, [navigation, pathname, hash]);
+
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:bg-white focus:p-3">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-white focus:p-3">
         Skip to content
       </a>
-      <header className="px-3 pt-3 sm:px-6 sm:pt-4">
-        <Navigation key={pathname} account={account} />
-      </header>
-      <main id="main" tabIndex={-1} className="flex-1">
-        <Outlet />
+      <Header account={account} />
+      <main id="main" tabIndex={-1} className="flex-1 has-[>.page-loader]:grid">
+        <Suspense fallback={<PageLoader>Loading Zen…</PageLoader>}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
     </div>

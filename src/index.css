@@ -6,9 +6,17 @@
   --color-ink: #392533;
   --color-peach: #ffb590;
   --color-rust: #ae4228;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @layer base {
+  html {
+    --header-offset: 5.5rem;
+    scroll-padding-top: var(--header-offset);
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply bg-white text-ink antialiased;
   }
@@ -22,5 +30,163 @@
 @layer components {
   .page-width {
     @apply mx-auto max-w-7xl px-5 sm:px-6 lg:px-10;
+  }
+
+  /* Keep the footer below the fold during navigation and between dashboard views. */
+  #main:empty,
+  #main:has(> .page-loader),
+  .dashboard-page {
+    min-height: calc(100dvh - var(--header-offset));
+  }
+
+  .site-header {
+    @apply sticky top-0 z-40 mt-3 sm:mt-4;
+    transition: transform 200ms var(--ease-out);
+  }
+
+  .site-header nav:has([aria-expanded="true"]) {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+  }
+
+  /* Expand only the backdrop, keeping the links aligned to the page. */
+  .site-header::before {
+    content: "";
+    @apply absolute inset-0 -z-10 bg-ink;
+    clip-path: inset(0 calc(max(0px, (100% - var(--container-7xl)) / 2) + 2.5rem) round 34px);
+    transition: clip-path 250ms var(--ease-out);
+  }
+
+  .site-header:not([data-mode="floating"])::before {
+    clip-path: inset(0 round 0);
+  }
+
+  .site-header[data-mode="hidden"]:not(:has(:focus-visible, [aria-expanded="true"])) {
+    transform: translateY(calc(-100% - 1rem));
+  }
+
+  .site-header:has(:focus-visible) {
+    transition: none;
+  }
+
+  .pressable {
+    transition:
+      background-color 150ms ease, color 150ms ease, border-color 150ms ease,
+      transform 100ms var(--ease-out), opacity 100ms var(--ease-out);
+  }
+
+  .pressable:active:not(:disabled, :focus-visible) {
+    transform: scale(0.97);
+    transition-duration: 160ms;
+  }
+
+  .discipline-selection {
+    clip-path: inset(0 50% 0 0 round 999px);
+  }
+
+  .discipline-switch button:last-of-type[aria-pressed="true"] ~ .discipline-selection {
+    clip-path: inset(0 0 0 50% round 999px);
+  }
+
+  .feedback-example:where(:not(:has(.discipline-switch :focus-visible))) .tracking-illustration {
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+  }
+
+  .tracking-illustration[data-active="false"] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  .detail-dialog,
+  .completion-mark {
+    transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
+  }
+
+  .detail-dialog::backdrop {
+    transition: opacity 250ms var(--ease-out);
+  }
+
+  .detail-dialog[data-closing],
+  .detail-dialog[data-closing]::backdrop {
+    pointer-events: none;
+    opacity: 0;
+    transition-duration: 200ms;
+  }
+
+  .detail-dialog[data-closing] {
+    transform: scale(0.96);
+  }
+
+  /* Slide a full-width fill behind the track to keep both ends rounded. */
+  .movement-bar {
+    transform: translateX(var(--bar-offset));
+  }
+
+  @starting-style {
+    .detail-dialog[open]:not([data-instant])::backdrop {
+      opacity: 0;
+    }
+
+    .detail-dialog[open]:not([data-instant]) {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+
+    .completion-mark {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .movement-totals:not(:has(:focus-visible)) .movement-bar {
+      transition: transform 600ms ease;
+    }
+
+    @starting-style {
+      .movement-bar {
+        transform: translateX(-100%);
+      }
+    }
+
+    .discipline-switch:not(:has(:focus-visible)) .discipline-selection {
+      transition: clip-path 200ms var(--ease-in-out);
+    }
+
+    summary:not(:focus-visible) .session-chevron {
+      transition: rotate 125ms var(--ease-out);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pressable:active:not(:disabled, :focus-visible) {
+      transform: none;
+      opacity: 0.85;
+    }
+
+    .tracking-illustration[data-active="false"],
+    .detail-dialog[data-closing] {
+      transform: none;
+    }
+
+    .feedback-example .tracking-illustration,
+    .detail-dialog,
+    .completion-mark {
+      transition-property: opacity;
+    }
+
+    .site-header, .site-header::before {
+      transition: opacity 150ms ease;
+    }
+
+    .site-header[data-mode="floating"]::before {
+      opacity: 0;
+    }
+
+    .site-header[data-mode="hidden"]:not(:has(:focus-visible, [aria-expanded="true"])) {
+      transform: none;
+      opacity: 0;
+      pointer-events: none;
+    }
   }
 }

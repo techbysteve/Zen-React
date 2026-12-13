@@ -6,6 +6,7 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { LiveMovement } from "../../camera/LiveMovement";
 import { Button } from "../../components/ui/button";
+import { Loader } from "../../components/ui/loader";
 import { ActivitySummary } from "../../movements/ActivitySummary";
 import { movements, sequenceMovements, type Movement } from "../../movements/catalog";
 import { discardGuestResult, keepGuestResult, type LessonCompletion } from "../../movements/guestResult";
@@ -137,9 +138,9 @@ function SaveCompletion({ owner, completion }: { owner: Id<"users">; completion:
 
   if (status === "saving") {
     return (
-      <p role="status">
+      <Loader>
         {isWebSocketConnected ? "Saving to Learn history…" : "Keep this page open while Zen reconnects to save your progress."}
-      </p>
+      </Loader>
     );
   }
   return (

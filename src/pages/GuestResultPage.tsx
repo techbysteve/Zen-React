@@ -4,6 +4,7 @@ import { Link, Navigate } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import type { Account } from "../components/AppShell";
 import { Button } from "../components/ui/button";
+import { Loader } from "../components/ui/loader";
 import { ActivitySummary } from "../movements/ActivitySummary";
 import { discardGuestResult, saveGuestResult, useGuestResult, type GuestResult } from "../movements/guestResult";
 import { dashboard, learn, learnHistoryPath, practice } from "../navigation";
@@ -68,9 +69,9 @@ export default function GuestResultPage({ account }: { account?: Account }) {
 function Saving() {
   const { isWebSocketConnected } = useConvexConnectionState();
   return (
-    <p role="status">
+    <Loader>
       {isWebSocketConnected ? "Saving…" : "Keep this tab open while Zen reconnects."}
-    </p>
+    </Loader>
   );
 }
 

@@ -2,9 +2,10 @@ import type { ComponentProps } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
+import { Loader } from "./loader";
 
 const buttonVariants = cva(
-  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition-colors disabled:pointer-events-none disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+  "pressable inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-bold disabled:pointer-events-none disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
   {
     variants: {
       variant: {
@@ -19,15 +20,21 @@ const buttonVariants = cva(
 );
 
 type ButtonProps = ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & { asChild?: boolean };
+  VariantProps<typeof buttonVariants> & (
+    | { asChild: true; loadingLabel?: never }
+    | { asChild?: false; loadingLabel?: string | false }
+  );
 
-export function Button({ className, variant, asChild, ...props }: ButtonProps) {
+export function Button({ className, variant, asChild, loadingLabel, children, ...props }: ButtonProps) {
   const Component = asChild ? Slot : "button";
   return (
     <Component
       data-slot="button"
-      className={cn(buttonVariants({ variant, className }))}
+      className={cn(buttonVariants({ variant, className }), loadingLabel && "disabled:opacity-100")}
       {...props}
-    />
+      {...(loadingLabel && { disabled: true, "aria-busy": true })}
+    >
+      {loadingLabel ? <Loader variant="button">{loadingLabel}</Loader> : children}
+    </Component>
   );
 }
