@@ -9,7 +9,7 @@
   <p align="center">
   Learn and Practice Yoga & Pilates online
     <br />
-    <a href="https://zen-react.vercel.app/"><strong>zen-react.vercel.app</strong></a>
+    <a href="https://zen.solocoder.org/"><strong>zen.solocoder.org</strong></a>
     <br />
     <br />
     <a href="https://youtu.be/HMg_S0wZCpE"><strong>Check out the Demo</strong></a>
@@ -106,6 +106,10 @@ bunx convex env set SITE_URL http://localhost:5173
 Google returns through the Convex callback to the originating Zen page. Email links open `/validate-email` or `/reset-password` on `SITE_URL`. Open the latest link in the browser that started the request. Reset links expire in ten minutes. If delivery fails, check Resend's delivery log and the sender domain, then request a fresh link.
 
 ### Deploy with accounts enabled
+
+Pushes to `master` deploy [Zen](https://zen.solocoder.org/) through the Vercel GitHub integration. The production build type-checks the app, builds the frontend with the production Convex URL, and deploys the Convex functions and schema before Vercel publishes the site. Keep `CONVEX_DEPLOY_KEY` in Vercel's Production environment only. Automatic builds are disabled for other branches in `vercel.json`.
+
+#### Manual deployment
 
 From a checkout linked to the intended Convex cloud project, get the production HTTP origin with `bunx convex env get CONVEX_SITE_URL --prod`. Register its Google callback and repeat the five `convex env set` commands above with `--prod`, using the deployed HTTPS frontend origin for `SITE_URL`. Confirm the target project before deploying.
 

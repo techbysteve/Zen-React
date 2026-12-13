@@ -1,4 +1,8 @@
 {
+  "git": {
+    "deploymentEnabled": { "**": false, "master": true }
+  },
+  "buildCommand": "if [ \"$VERCEL_ENV\" = production ]; then bun run typecheck && bunx convex deploy --cmd 'bun run build' --cmd-url-env-var-name VITE_CONVEX_URL; else bun run build; fi",
   "headers": [
     {
       "source": "/service-worker.js",
