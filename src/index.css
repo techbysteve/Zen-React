@@ -71,8 +71,11 @@
 
   .pressable {
     transition:
-      background-color 150ms ease, color 150ms ease, border-color 150ms ease,
-      transform 100ms var(--ease-out), opacity 100ms var(--ease-out);
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      transform 100ms var(--ease-out),
+      opacity 100ms var(--ease-out);
   }
 
   .pressable:active:not(:disabled, :focus-visible) {
@@ -89,7 +92,9 @@
   }
 
   .feedback-example:where(:not(:has(.discipline-switch :focus-visible))) .tracking-illustration {
-    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out);
   }
 
   .tracking-illustration[data-active="false"] {
@@ -99,7 +104,9 @@
 
   .detail-dialog,
   .completion-mark {
-    transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
+    transition:
+      opacity 250ms var(--ease-out),
+      transform 250ms var(--ease-out);
   }
 
   .detail-dialog::backdrop {
@@ -175,7 +182,8 @@
       transition-property: opacity;
     }
 
-    .site-header, .site-header::before {
+    .site-header,
+    .site-header::before {
       transition: opacity 150ms ease;
     }
 
