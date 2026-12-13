@@ -3,6 +3,7 @@ import { Link, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { ConvexAuthProvider, useAuthActions } from "@convex-dev/auth/react";
 import { ConvexReactClient, useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
+import notFoundImage from "./assets/rip.jpg";
 import { AppShell, type Account } from "./components/AppShell";
 import { PageLoader } from "./components/PageLoader";
 import { Button } from "./components/ui/button";
@@ -24,10 +25,13 @@ const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard"));
 const convexUrl = import.meta.env.VITE_CONVEX_URL;
 const client = convexUrl ? new ConvexReactClient(convexUrl) : null;
 
-function Unavailable({ title, children }: { title: string; children: string }) {
+function Unavailable({ title, image, children }: { title: string; image?: string; children: string }) {
   return (
-    <section className="mx-auto max-w-xl px-6 py-20 text-center">
+    <section className={`mx-auto max-w-xl px-6 text-center ${image ? "py-10" : "py-20"}`}>
       <h1 className="text-3xl font-bold">{title}</h1>
+      {image && (
+        <img src={image} alt="" width={2000} height={2000} className="mx-auto mt-6 w-full max-w-64 sm:max-w-96" />
+      )}
       <p className="my-6">{children}</p>
       <Button asChild><Link to="/">Back to Zen</Link></Button>
     </section>
@@ -93,8 +97,8 @@ function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
           ))}
         </Route>
         <Route path="*" element={
-          <Unavailable title="404 · Page not found">
-            The link may be out of date or the address may be incorrect.
+          <Unavailable title="404 · Page not found" image={notFoundImage}>
+            Great shot, kid. That was one in a million.
           </Unavailable>
         } />
         <Route element={client ? <Outlet /> : (
