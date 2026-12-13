@@ -94,12 +94,12 @@ function TrackingIllustration({ example, active }: { example: Example; active: b
   return (
     <div className="tracking-illustration relative col-start-1 row-start-1 bg-orange-50" data-active={active}>
       <img src={image} width={size} height={size} alt="" loading="lazy" className="w-full mix-blend-multiply" />
-      <svg viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 size-full stroke-ink" strokeWidth="3">
-        {landmarks.map((points, index) => (
-          <g key={index}>
+      <svg aria-hidden="true" viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 size-full stroke-ink" strokeWidth="3">
+        {landmarks.map((points) => (
+          <g key={points.join(" ")}>
             <polyline points={points.join(" ")} fill="none" />
             {points.map(([x, y]) => (
-              <circle key={x + "," + y} cx={x} cy={y} r="7" fill="white" />
+              <circle key={`${x},${y}`} cx={x} cy={y} r="7" fill="white" />
             ))}
           </g>
         ))}

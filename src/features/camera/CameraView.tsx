@@ -22,7 +22,7 @@ const errors = {
 type Status = "requesting" | "loading" | "ready" | keyof typeof errors;
 
 function stopTracks(stream: MediaStream) {
-  stream.getTracks().forEach((track) => track.stop());
+  for (const track of stream.getTracks()) track.stop();
 }
 
 export function CameraView<Target, Result>({ target, loadDetector, onFrame }: CameraProps<Target, Result>) {
@@ -35,8 +35,10 @@ export function CameraView<Target, Result>({ target, loadDetector, onFrame }: Ca
   const report = useEffectEvent(onFrame);
 
   // Release the camera even when Suspense hides the route before it unmounts.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Incrementing attempt restarts the camera after a failure.
   useLayoutEffect(() => {
-    const video = videoRef.current!;
+    if (!videoRef.current) return;
+    const video = videoRef.current;
     const controller = new AbortController();
     const { signal } = controller;
     let stream: MediaStream | undefined;

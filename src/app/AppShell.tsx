@@ -18,6 +18,7 @@ function Header({ account }: { account?: Account }) {
   const { pathname } = useLocation();
   const [mode, setMode] = useState<"floating" | "docked" | "hidden">("floating");
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Navigation resets scroll tracking even when the header stays mounted.
   useEffect(() => {
     let lastY = Math.max(0, window.scrollY);
     setMode(lastY > dockAfter ? "docked" : "floating");

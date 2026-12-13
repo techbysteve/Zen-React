@@ -50,13 +50,16 @@ bun run dev
 
 Open the URL Vite prints, usually [localhost:5173](http://localhost:5173). The landing page, About, Tutorials, user guide, and movement catalog in Learn and Practice work without an environment file, account, or camera. Select a movement to see its instructions and reference image. Select “Open camera” in Learn or “Start session” in Practice to begin live feedback. Practice requires an internet connection to start. Tutorial videos stream from YouTube. The original user guide PDF is bundled with the app.
 
-Run the following commands from the project root to check types, build, and serve the production output locally.
+Run the following commands from the project root to lint, check types, build, and serve the production output locally.
 
 ```sh
+bun run lint
 bun run typecheck
 bun run build
 bun run preview
 ```
+
+[Biome](https://biomejs.dev/) checks the app, Convex functions and project configuration. Run `bun run lint:fix` to apply safe lint fixes. Generated Convex files and agent skills are excluded.
 
 Vite writes the production build to `dist/`. Run the type check separately because Vite only transpiles TypeScript. Use `bun add` to change dependencies and commit the resulting `bun.lock`.
 

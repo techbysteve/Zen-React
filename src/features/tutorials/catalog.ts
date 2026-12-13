@@ -22,9 +22,9 @@ export const tutorials = [
   { title: "Right Bicep Curl", videoId: "ykJmrZ5v0Oo", image: PilatesImages["Right Curl"] },
   { title: "Left Bicep Curl", videoId: "J_OQDNM8gn8", image: PilatesImages["Left Curl"] },
   { title: "Lateral Raise", videoId: "YFRh8TWjPZ0", image: PilatesImages["Lateral Raise"] },
-  { title: "Lunges", videoId: "3XDriUn0udo", image: PilatesImages["Lunges"] },
+  { title: "Lunges", videoId: "3XDriUn0udo", image: PilatesImages.Lunges },
   { title: "Side Lunge", videoId: "tlUg1DXhHm8", image: PilatesImages["Side Lunge"] },
-  { title: "Squats", videoId: "YaXPRqUwItQ", image: PilatesImages["Squats"] },
+  { title: "Squats", videoId: "YaXPRqUwItQ", image: PilatesImages.Squats },
   { title: "Tricep Kickback", videoId: "m9me06UBPKc", image: PilatesImages["Tricep Kickback"] },
   { title: "Plie Squat", videoId: "QWOY17an9yQ", image: PilatesImages["Plie Squat"] },
 ];

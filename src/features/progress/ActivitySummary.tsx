@@ -19,11 +19,11 @@ function describeResult(result: ActivityResult) {
   }
 
   const { completion, stepTimes } = result;
-  const results = completion.results.map(({ movementId, count }, index) => ({
-    movement: movements.find(m => m.id === movementId)!,
-    count,
-    completedAt: new Date(stepTimes[index]),
-  }));
+  const results = completion.results.map(({ movementId, count }, index) => {
+    const movement = movements.find(m => m.id === movementId);
+    if (!movement) throw new Error(`Unknown lesson movement: ${movementId}`);
+    return { movement, count, completedAt: new Date(stepTimes[index]) };
+  });
   const { discipline, difficulty } = results[0].movement;
   return {
     title: completion.kind === "guided" ? "Guided sequence complete" : "Lesson complete",

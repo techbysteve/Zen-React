@@ -62,6 +62,7 @@ export default function PilatesTracker({
   const latest = useRef(initialProgress);
 
   const [phase, setPhase] = useState(initialProgress.phase);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Changing exercises resets the repetition phase.
   useLayoutEffect(() => {
     latest.current = initialProgress;
     setPhase(initialProgress.phase);

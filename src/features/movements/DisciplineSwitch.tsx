@@ -11,8 +11,7 @@ type DisciplineSwitchProps = {
 
 export function DisciplineSwitch({ label, value, onChange, className, light }: DisciplineSwitchProps) {
   return (
-    <div
-      role="group"
+    <fieldset
       aria-label={label}
       className={cn("discipline-switch relative grid grid-cols-2 rounded-full p-1 text-sm font-bold", className)}
     >
@@ -34,6 +33,6 @@ export function DisciplineSwitch({ label, value, onChange, className, light }: D
       >
         {disciplines.map(option => <span key={option}>{option}</span>)}
       </span>
-    </div>
+    </fieldset>
   );
 }

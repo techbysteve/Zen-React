@@ -19,6 +19,7 @@ export default function YogaTracker({ pose, onEarn, ...controls }: MovementContr
   const [feedback, setFeedback] = useState<YogaFeedback | null>(null);
   const [seconds, setSeconds] = useState(0);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Changing poses resets the unfinished hold.
   useLayoutEffect(() => {
     hold.current = initialHold;
     setSeconds(0);

@@ -84,7 +84,7 @@ function publish(next?: GuestResult) {
     clearStorage();
   }
   current = next;
-  listeners.forEach(listener => listener());
+  for (const listener of listeners) listener();
 }
 
 export function keepGuestResult(result: ActivityResult) {

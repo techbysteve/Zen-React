@@ -7,7 +7,7 @@ import {
   useStartPasswordRecovery,
 } from "@convex-dev/auth/methods/email-password/react";
 import { useOauth, useSignInWithGoogle } from "@convex-dev/auth/methods/google/react";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../../../convex/_generated/api";
@@ -27,10 +27,12 @@ type Mode = keyof typeof titles;
 const linkStyle = "font-bold text-rust underline underline-offset-4";
 
 function PasswordField({ current = false }: { current?: boolean }) {
+  const id = useId();
   return (
-    <label className="grid gap-2 font-semibold">
+    <label htmlFor={id} className="grid gap-2 font-semibold">
       {current ? "Password" : "New password"}
       <Input
+        id={id}
         name="password"
         type="password"
         autoComplete={current ? "current-password" : "new-password"}
@@ -45,10 +47,11 @@ function PasswordField({ current = false }: { current?: boolean }) {
 }
 
 function EmailField() {
+  const id = useId();
   return (
-    <label className="grid gap-2 font-semibold">
+    <label htmlFor={id} className="grid gap-2 font-semibold">
       Email
-      <Input type="email" name="email" autoComplete="username" required />
+      <Input id={id} type="email" name="email" autoComplete="username" required />
     </label>
   );
 }

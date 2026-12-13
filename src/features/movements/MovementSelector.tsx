@@ -21,7 +21,7 @@ export function MovementSelector({ discipline, onSelect }: MovementSelectorProps
   return (
     <>
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-ink/15 pt-6">
-        <div role="group" aria-label="Difficulty" className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+        <fieldset aria-label="Difficulty" className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
           {levels.map((option) => (
             <Button
               key={option}
@@ -34,7 +34,7 @@ export function MovementSelector({ discipline, onSelect }: MovementSelectorProps
               {option}
             </Button>
           ))}
-        </div>
+        </fieldset>
         <p role="status" className="text-sm font-bold text-ink/75">
           {results.length} {discipline === "Yoga" ? "Yoga poses" : "Pilates exercises"}
         </p>

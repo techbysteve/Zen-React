@@ -72,9 +72,10 @@ function SessionMix({ activity: { counts, daily }, animate }: ChartProps) {
   return (
     <section className="relative flex flex-col overflow-hidden rounded-3xl bg-ink p-5 text-white sm:p-7">
       <svg aria-hidden="true" viewBox="0 0 240 200" className="pointer-events-none absolute -right-10 -bottom-16 w-64 fill-none stroke-peach/10">
-        {Array.from({ length: 12 }, (_, i) => (
-          <ellipse key={i} cx="185" cy="150" rx={80 + i * 8} ry={36 + i * 6} transform={`rotate(${i * -5} 185 150)`} />
-        ))}
+        {Array.from({ length: 12 }, (_, i) => {
+          const transform = `rotate(${i * -5} 185 150)`;
+          return <ellipse key={transform} cx="185" cy="150" rx={80 + i * 8} ry={36 + i * 6} transform={transform} />;
+        })}
       </svg>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-extrabold">Session mix</h2>
