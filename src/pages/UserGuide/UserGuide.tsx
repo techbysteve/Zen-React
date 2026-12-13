@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { RiArrowRightLine, RiFilePdf2Line } from "react-icons/ri";
 import manual from "../../assets/manual.pdf";
+import { ExternalLink } from "../../components/ExternalLink";
 import { Button } from "../../components/ui/button";
 import { sequenceTargets } from "../../movements/levels";
 import { tutorials } from "../../navigation";
@@ -11,7 +12,7 @@ export default function UserGuide() {
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">User guide</h1>
         <Button asChild variant="outline">
-          <a href={manual}><RiFilePdf2Line aria-hidden size={20} /> Open original PDF</a>
+          <ExternalLink href={manual}><RiFilePdf2Line aria-hidden size={20} /> Open original PDF</ExternalLink>
         </Button>
       </header>
 

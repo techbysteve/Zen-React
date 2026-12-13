@@ -8,12 +8,12 @@ import { userGuide } from "../../navigation";
 const team = [
   {
     name: "Steve Boby George",
-    role: "Front-end and back-end developer",
+    role: "Full-Stack Developer",
     avatar: 46752437,
     links: {
-      Email: "mailto:stevebobygeorge@gmail.com",
+      Email: "mailto:stevebobygeorge@proton.me",
       GitHub: "https://github.com/steve-cse",
-      Discord: "https://discord.com/users/423151091874660354",
+      LinkedIn: "https://www.linkedin.com/in/steve-george-in/",
     },
   },
   {
@@ -24,7 +24,6 @@ const team = [
       Email: "mailto:sanjujaimy@gmail.com",
       GitHub: "https://github.com/petergade2000",
       LinkedIn: "https://in.linkedin.com/in/sanjayjaimy",
-      Instagram: "https://www.instagram.com/sanjayjaimy",
     },
   },
   {

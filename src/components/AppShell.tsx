@@ -4,6 +4,7 @@ import { RiArrowRightUpLine, RiCloseLine, RiHeartFill, RiMenu3Line, RiUserLine }
 import type { Id } from "../../convex/_generated/dataModel";
 import { about, dashboard, learn, practice, tutorials, userGuide } from "../navigation";
 import logo from "../assets/logo.png";
+import { ExternalLink } from "./ExternalLink";
 import { PageLoader } from "./PageLoader";
 import { Button } from "./ui/button";
 
@@ -172,12 +173,12 @@ function Footer() {
                 {label}
               </Link>
             ))}
-            <a
-              href="mailto:zenyoga@gmail.com"
+            <ExternalLink
+              href="https://github.com/techbysteve/Zen-React"
               className="inline-flex items-center justify-center gap-1 py-3 text-peach hover:underline"
             >
-              Contact <RiArrowRightUpLine aria-hidden size={16} />
-            </a>
+              Source code <RiArrowRightUpLine aria-hidden size={16} />
+            </ExternalLink>
           </nav>
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-5 text-xs text-white/75 sm:text-sm">
