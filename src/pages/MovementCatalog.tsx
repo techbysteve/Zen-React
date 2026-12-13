@@ -11,6 +11,8 @@ import { MovementSelector } from "../movements/MovementSelector";
 import { guidedSequences, individualLessonPath } from "../navigation";
 import { roundMs } from "../yoga/rounds";
 
+const offlineMessage = "You’re offline. Connect to the internet to start Practice.";
+
 type PracticeStart = {
   online: boolean;
   onStart: (movement: Movement) => void;
@@ -30,11 +32,13 @@ export default function MovementCatalog({ practice, initialMovement }: CatalogPr
       <header className="flex flex-wrap items-center justify-between gap-6">
         <div>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{practice ? "Practice" : "Learn"}</h1>
-          <p className="mt-3 text-ink/75">
-            {practice
-              ? "Choose your first movement. You’ll need an internet connection to start."
-              : "Follow a guided sequence or learn one movement at your own pace."}
-          </p>
+          {practice ? (
+            <p role="status" className="mt-3 text-ink/75">
+              {practice.online ? "Choose your first movement. You’ll need an internet connection to start." : offlineMessage}
+            </p>
+          ) : (
+            <p className="mt-3 text-ink/75">Follow a guided sequence or learn one movement at your own pace.</p>
+          )}
         </div>
         <DisciplineSwitch
           label="Discipline"
@@ -126,7 +130,7 @@ function MovementDetails({ movement, practice, onClose }: MovementDetailsProps) 
             <p role="status" className="max-w-md text-sm text-ink/75">
               {practice.online
                 ? `Start your camera for ${discipline}. You can change movements and levels. Finish the session to switch disciplines.`
-                : "You’re offline. Connect to the internet to start Practice."}
+                : offlineMessage}
             </p>
             <Button disabled={!practice.online} onClick={() => practice.onStart(movement)}>
               <RiCameraLine aria-hidden size={18} /> Start session

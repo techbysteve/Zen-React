@@ -2,6 +2,7 @@ import { useState, useSyncExternalStore } from "react";
 import { useConvexConnectionState } from "convex/react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { LiveMovement } from "../../camera/LiveMovement";
+import { PageLoader } from "../../components/PageLoader";
 import { Button } from "../../components/ui/button";
 import { Loader } from "../../components/ui/loader";
 import { ActivitySummary } from "../../movements/ActivitySummary";
@@ -23,16 +24,21 @@ function subscribeToConnection(update: () => void) {
 }
 
 type PracticeProps = ReturnType<typeof usePracticeSession> & {
+  loading: boolean;
   level?: { difficulty: Difficulty; discipline: Discipline };
 };
 
-export default function PracticeRoute({ level, session, start, select, earn, finish, retry, reset }: PracticeProps) {
+export default function PracticeRoute({ loading, level, session, start, select, earn, finish, retry, reset }: PracticeProps) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const online = useSyncExternalStore(subscribeToConnection, () => navigator.onLine);
   const [tracking, setTracking] = useState(false);
 
   if (!session) {
+    // An offline launch can’t resolve the account. Show the disabled catalog
+    // until we reconnect, then wait for the account before allowing a start.
+    if (online && loading) return <PageLoader>Loading account…</PageLoader>;
+
     // Old bookmarks suggest a movement, but never turn on the camera.
     const choices = level && sequenceMovements(level);
     const initialMovement = choices?.find(({ id }) => id === params.get("movement")) ?? choices?.[0];
@@ -67,6 +73,9 @@ export default function PracticeRoute({ level, session, start, select, earn, fin
     }
   }
 
+  // Release the camera on disconnect. Reconnecting alone must not reopen it.
+  if (!online && tracking) setTracking(false);
+
   return (
     <LiveMovement
       movement={movement}
@@ -74,9 +83,13 @@ export default function PracticeRoute({ level, session, start, select, earn, fin
       onEarn={earn}
       headerAction={<Button onClick={finishSession}>Finish session</Button>}
       startAction={!tracking && (
-        <Button variant="accent" disabled={!online} onClick={() => setTracking(true)}>
-          {online ? "Resume session" : "Connect to the internet to resume"}
-        </Button>
+        online ? (
+          <Button variant="accent" onClick={() => setTracking(true)}>Resume session</Button>
+        ) : (
+          <p role="status" className="px-6 text-center font-bold text-white">
+            Practice paused. Reconnect to the internet to resume your session.
+          </p>
+        )
       )}
       progressAction={
         <label className="w-full text-sm font-bold sm:ml-auto sm:w-auto">
