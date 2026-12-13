@@ -1,9 +1,9 @@
+import { RiAndroidFill, RiArrowRightLine, RiArrowRightUpLine, RiDoubleQuotesL, RiPlayCircleLine } from "react-icons/ri";
 import { Link } from "react-router-dom";
-import { RiArrowRightLine, RiArrowRightUpLine, RiDoubleQuotesL, RiPlayCircleLine } from "react-icons/ri";
-import yoga from "../../shared/assets/5184243.jpg";
-import { ExternalLink } from "../../shared/ui/ExternalLink";
-import { Button } from "../../shared/ui/button";
 import { about, dashboard, learn, practice, tutorials, userGuide } from "../../app/navigation";
+import yoga from "../../shared/assets/5184243.jpg";
+import { Button } from "../../shared/ui/button";
+import { ExternalLink } from "../../shared/ui/ExternalLink";
 import { FeedbackExample } from "./FeedbackExample";
 
 const features = [
@@ -13,6 +13,7 @@ const features = [
 ];
 
 const researchUrl = "https://tianjindaxuexuebao.com/details.php?id=DOI:10.17605/OSF.IO/FXSQE";
+const androidAppUrl = "https://github.com/techbysteve/Zen-React/releases/latest/download/app-release-signed.apk";
 
 export default function Landing() {
   return (
@@ -38,6 +39,12 @@ export default function Landing() {
             </Button>
           </div>
           <p className="mt-4 text-sm text-ink/75">Watch tutorials without an account or camera.</p>
+          <ExternalLink
+            href={androidAppUrl}
+            className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-rust underline decoration-peach decoration-2 underline-offset-4 hover:decoration-current"
+          >
+            <RiAndroidFill aria-hidden size={20} /> Download for Android (APK)
+          </ExternalLink>
         </div>
         <img src={yoga} alt="" width="2000" height="2000" className="mx-auto w-full max-w-xl" />
       </section>
