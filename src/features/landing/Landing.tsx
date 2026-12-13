@@ -15,6 +15,22 @@ const features = [
 const researchUrl = "https://tianjindaxuexuebao.com/details.php?id=DOI:10.17605/OSF.IO/FXSQE";
 const androidAppUrl = "https://github.com/techbysteve/Zen-React/releases/latest/download/app-release-signed.apk";
 
+function detectAndroidApp() {
+  if (typeof document === "undefined") return false;
+
+  // Only the initial TWA launch carries the package referrer. Keep it across reloads in this tab.
+  const fromZen = /^android-app:\/\/app\.zen\.twa(?:\/|$)/.test(document.referrer);
+  const key = "zen.androidApp";
+  try {
+    if (fromZen) sessionStorage.setItem(key, "1");
+    return fromZen || sessionStorage.getItem(key) === "1";
+  } catch {
+    return fromZen;
+  }
+}
+
+const inAndroidApp = detectAndroidApp();
+
 export default function Landing() {
   return (
     <div className="page-width">
@@ -39,12 +55,14 @@ export default function Landing() {
             </Button>
           </div>
           <p className="mt-4 text-sm text-ink/75">Watch tutorials without an account or camera.</p>
-          <ExternalLink
-            href={androidAppUrl}
-            className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-rust underline decoration-peach decoration-2 underline-offset-4 hover:decoration-current"
-          >
-            <RiAndroidFill aria-hidden size={20} /> Download for Android (APK)
-          </ExternalLink>
+          {!inAndroidApp && (
+            <ExternalLink
+              href={androidAppUrl}
+              className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-rust underline decoration-peach decoration-2 underline-offset-4 hover:decoration-current"
+            >
+              <RiAndroidFill aria-hidden size={20} /> Download for Android (APK)
+            </ExternalLink>
+          )}
         </div>
         <img src={yoga} alt="" width="2000" height="2000" className="mx-auto w-full max-w-xl" />
       </section>
