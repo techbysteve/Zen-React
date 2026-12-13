@@ -117,9 +117,16 @@ bunx convex deploy --cmd "bun run build" --cmd-url-env-var-name VITE_CONVEX_URL
 
 This builds the frontend with the target deployment's public client URL and pushes the Convex functions and schema. Publish `dist/` with the routing and caching settings above. For CI, store a deployment-specific `CONVEX_DEPLOY_KEY` in the build host's secrets. All `VITE_*` values are public. Never put credentials in Vite variables or commit local environment files. [Convex Auth](https://docs.convex.dev/auth/convex-auth/getting-started) signs sessions with deployment-managed keys.
 
-## Adding screens
+## Finding and adding code
 
-Register routes in `src/App.tsx`. Write screens in TypeScript with Tailwind and the local shadcn/ui controls in `src/components/ui/`. Guard private routes with the current Convex account. Learn and Practice share the movement catalog in `src/movements/catalog.ts` and camera components in `src/camera/` across all difficulty levels.
+Start in `src/features/<feature>/`. Keep each screen with its feature's UI, state, logic and assets. For example, `src/features/practice/` contains the Practice route and the session hook.
+
+- `src/app/` owns the routes, navigation paths and application shell. Register screens in `App.tsx` and guard private routes with the current Convex account.
+- `src/features/movements/` owns the catalog, difficulty levels, instructions, images and selection UI. Keep `catalog.ts` and `levels.ts` independent of browser APIs because Convex imports them too.
+- `src/features/camera/` shares live feedback between Learn and Practice. Each discipline keeps its tracker, detector and counting logic together under `yoga/` or `pilates/`.
+- `src/features/progress/` owns result types, guest results, saves and summaries used across Learn, Practice and Dashboard.
+- `src/shared/` holds reusable UI, utilities and common assets. Use Tailwind and the local shadcn/ui controls in `src/shared/ui/`.
+- `convex/` contains the backend functions, schema and authentication configuration.
 
 # Inspiration
 

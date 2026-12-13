@@ -1,7 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { paginationOptsValidator, paginationResultValidator } from "convex/server";
 import { ConvexError, v, type Infer } from "convex/values";
-import { movements } from "../src/movements/catalog";
+import { movements } from "../src/features/movements/catalog";
 import { mutation, query } from "./_generated/server";
 import { movementTotals, sessionSummary } from "./schema";
 

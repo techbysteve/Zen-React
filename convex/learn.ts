@@ -1,8 +1,8 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { paginationOptsValidator, paginationResultValidator } from "convex/server";
 import { ConvexError, v, type Infer } from "convex/values";
-import { movements, sequenceMovements } from "../src/movements/catalog";
-import { sequenceTargets } from "../src/movements/levels";
+import { movements, sequenceMovements } from "../src/features/movements/catalog";
+import { sequenceTargets } from "../src/features/movements/levels";
 import { mutation, query } from "./_generated/server";
 import { lessonCompletion } from "./schema";
 
