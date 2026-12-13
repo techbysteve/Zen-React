@@ -89,12 +89,10 @@ function AppRoutes({ account, loading = false, savePractice }: AppRoutesProps) {
               <Route key={sequence.path} path={sequence.path} element={<LessonRoute accountId={account?.id} sequence={sequence} />} />
             ))}
           </Route>
-          <Route element={loading && !practiceSession.session ? loadingAccount : <Outlet />}>
-            <Route path={practice.path} element={<PracticeRoute {...practiceSession} />} />
-            {practiceLevels.map((level) => (
-              <Route key={level.path} path={level.path} element={<PracticeRoute {...practiceSession} level={level} />} />
-            ))}
-          </Route>
+          <Route path={practice.path} element={<PracticeRoute {...practiceSession} loading={loading} />} />
+          {practiceLevels.map((level) => (
+            <Route key={level.path} path={level.path} element={<PracticeRoute {...practiceSession} loading={loading} level={level} />} />
+          ))}
         </Route>
         <Route element={<LegacyStyles />}>
           <Route path="*" element={<FourOhFour />} />

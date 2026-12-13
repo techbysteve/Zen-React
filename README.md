@@ -60,7 +60,13 @@ bun run preview
 
 Bun and Vite replace Yarn and Create React App. Use `bun add` to change dependencies and commit the resulting `bun.lock`. The development command replaces `yarn start`. The production command replaces `yarn build` and emits `dist/`. Vite transpiles TypeScript during builds, so run the type check separately.
 
-Deploy `dist/` at the site root. Serve existing files first (including `/manifest.json`, icons, and hashed assets), then fall back to `/index.html` for application routes. This lets React Router handle direct URLs and refreshes. The included Vercel configuration handles that fallback and caches fingerprinted assets. Keep serving the retirement worker at `/service-worker.js` so existing installs can stop serving the old cached app. This build needs a connection.
+### Installation and updates
+
+Deploy `dist/` at the site root over HTTPS. Serve existing files first, including `/manifest.json`, the icons, `/.well-known/assetlinks.json` and `/service-worker.js`. Fall back to `/index.html` for application routes so React Router handles direct links and refreshes. The Vercel configuration revalidates the worker and caches fingerprinted assets.
+
+The production build registers a Workbox worker at the original Create React App URL. It replaces the previous worker and removes obsolete precache entries. The next navigation or launch uses the updated shell without forcing a reload during a session. Use `bun run preview` on localhost to check installation and updates. The development server does not register a worker.
+
+Only the static shell, icons, manifest and selected build assets are precached. Account data, authentication responses, camera footage and detection models stay out of that cache. Practice requires internet access. Losing connectivity pauses tracking and releases the camera. Reconnect and select “Resume session” to continue with your completed counts, or finish the session. Zen does not queue offline saves.
 
 ## Local accounts with Convex Auth
 
