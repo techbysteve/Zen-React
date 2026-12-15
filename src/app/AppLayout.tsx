@@ -29,7 +29,7 @@ function Header({ account }: { account?: Account }) {
   }, [pathname]);
 
   return (
-    <header className="site-header group/header" data-mode={mode}>
+    <header className="site-header" data-mode={mode}>
       <div className="page-width">
         <Navigation key={pathname} account={account} />
       </div>
@@ -66,7 +66,7 @@ function Navigation({ account }: { account?: Account }) {
   return (
     <nav
       aria-label="Main"
-      className="grid grid-cols-[1fr_auto_auto] items-center gap-2 rounded-[34px] bg-ink py-2.5 pr-2.5 pl-5 text-white shadow-lg shadow-ink/10 transition-[background-color,box-shadow] duration-250 group-data-[mode=docked]/header:bg-transparent group-data-[mode=docked]/header:shadow-none motion-reduce:transition-none lg:grid-cols-[auto_1fr_auto] lg:gap-4 lg:pr-3 lg:pl-8"
+      className="grid grid-cols-[1fr_auto_auto] items-center gap-2 rounded-[34px] bg-ink py-2.5 pr-2.5 pl-5 text-white shadow-lg shadow-ink/10 lg:grid-cols-[auto_1fr_auto] lg:gap-4 lg:pr-3 lg:pl-8"
       onKeyDown={(event) => {
         if (open && event.key === "Escape") {
           setOpen(false);
