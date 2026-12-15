@@ -53,20 +53,11 @@
     content: "";
     @apply absolute inset-0 -z-10 bg-ink;
     clip-path: inset(0 calc(max(0px, (100% - var(--container-7xl)) / 2) + 2.5rem) round 34px);
-    transition:
-      clip-path 250ms var(--ease-out),
-      background-color 250ms var(--ease-out);
+    transition: clip-path 250ms var(--ease-out);
   }
 
-  /* Once docked, let the page show through a blurred, translucent bar. */
   .site-header[data-mode="docked"]::before {
-    @apply bg-ink/75 backdrop-blur-md backdrop-saturate-150;
     clip-path: inset(0 round 0);
-  }
-
-  /* Keep the open mobile menu solid so its links stay easy to read. */
-  .site-header[data-mode="docked"]:has([aria-expanded="true"])::before {
-    @apply bg-ink;
   }
 
   .pressable {
