@@ -11,34 +11,25 @@ import { Button } from "../shared/ui/button";
 const mainLinks = [learn, practice, tutorials, userGuide, about];
 
 const dockAfter = 40;
-const hideAfter = 160;
-const scrollThreshold = 4;
 
 function Header({ account }: { account?: Account }) {
   const { pathname } = useLocation();
-  const [mode, setMode] = useState<"floating" | "docked" | "hidden">("floating");
+  const [mode, setMode] = useState<"floating" | "docked">("floating");
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Navigation resets scroll tracking even when the header stays mounted.
   useEffect(() => {
-    let lastY = Math.max(0, window.scrollY);
-    setMode(lastY > dockAfter ? "docked" : "floating");
     function onScroll() {
-      const y = Math.max(0, window.scrollY);
-      const delta = y - lastY;
-      // Accumulate small movements so trackpad noise won't reverse the animation.
-      if (y > hideAfter && Math.abs(delta) < scrollThreshold) return;
-      lastY = y;
-      if (y <= dockAfter) setMode("floating");
-      else if (y > hideAfter && delta > 0) setMode("hidden");
-      else setMode("docked");
+      setMode(window.scrollY > dockAfter ? "docked" : "floating");
     }
+
+    onScroll();
 
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
 
   return (
-    <header className="site-header" data-mode={mode}>
+    <header className="site-header group/header" data-mode={mode}>
       <div className="page-width">
         <Navigation key={pathname} account={account} />
       </div>
@@ -75,7 +66,7 @@ function Navigation({ account }: { account?: Account }) {
   return (
     <nav
       aria-label="Main"
-      className="grid grid-cols-[1fr_auto_auto] items-center gap-2 rounded-[34px] bg-ink py-2.5 pr-2.5 pl-5 text-white shadow-lg shadow-ink/10 lg:grid-cols-[auto_1fr_auto] lg:gap-4 lg:pr-3 lg:pl-8"
+      className="grid grid-cols-[1fr_auto_auto] items-center gap-2 rounded-[34px] bg-ink py-2.5 pr-2.5 pl-5 text-white shadow-lg shadow-ink/10 transition-[background-color,box-shadow] duration-250 group-data-[mode=docked]/header:bg-transparent group-data-[mode=docked]/header:shadow-none motion-reduce:transition-none lg:grid-cols-[auto_1fr_auto] lg:gap-4 lg:pr-3 lg:pl-8"
       onKeyDown={(event) => {
         if (open && event.key === "Escape") {
           setOpen(false);
