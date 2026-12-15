@@ -12,7 +12,7 @@ const team = [
     avatar: 46752437,
     links: {
       Email: "mailto:stevebobygeorge@proton.me",
-      GitHub: "https://github.com/steve-cse",
+      GitHub: "https://github.com/techbysteve",
       LinkedIn: "https://www.linkedin.com/in/steve-george-in/",
     },
   },
